@@ -6,14 +6,14 @@
 
 Mark ✅ only when the code is committed and the relevant checks passed.
 
-**Current unit:** U1 · **Next task:** U1.5
+**Current unit:** U2 · **Next task:** U2.1
 
 ## Summary
 
 | Unit                |  Tasks |  Done | Status |
 | ------------------- | -----: | ----: | :----: |
 | U0 Setup            |      7 |     7 |   ✅   |
-| U1 App shell        |      5 |     4 |   🟡   |
+| U1 App shell        |      5 |     5 |   ✅   |
 | U2 Database         |      6 |     0 |   ⬜   |
 | U3 Auth             |      6 |     0 |   ⬜   |
 | U4 Workspaces       |      6 |     0 |   ⬜   |
@@ -24,7 +24,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U9 Real provider    |      4 |     0 |   ⬜   |
 | U10 Polish          |      3 |     0 |   ⬜   |
 | U11 Release         |      7 |     0 |   ⬜   |
-| **Total**           | **70** | **10** |        |
+| **Total**           | **70** | **11** |        |
 
 ## U0 — Setup
 
@@ -46,7 +46,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U1.2 | Route groups and layouts                        |   ✅   | Added marketing, auth and app route-group layouts; moved the home route into marketing and set DevFlow metadata |
 | U1.3 | Sidebar, header, workspace switcher placeholder |   ✅   | Responsive app shell and demo overview route added; switcher remains a labeled U4 placeholder |
 | U1.4 | Shared button, dialog, form, card, empty state  |   ✅   | Button, dialog, form-field, card and empty-state primitives added and exercised in the overview |
-| U1.5 | Placeholder pages; responsive and focus check   |   ⬜   |       |
+| U1.5 | Placeholder pages; responsive and focus check   |   ✅   | Added workspace placeholder routes, responsive sidebar breakpoints, route-aware active navigation, Escape-close mobile navigation and visible focus support |
 
 ## U2 — Database
 
@@ -178,3 +178,4 @@ None recorded.
 | 2026-11-26 | U1.2     | Added marketing, auth and app route groups with shared layout boundaries; moved the home route into marketing and replaced starter metadata | check, typecheck, build passed | U1.3 |
 | 2026-11-26 | U1.3     | Added responsive app shell with sidebar, header actions, active overview navigation and a labeled workspace switcher placeholder; added demo workspace overview route | pnpm check, build passed | U1.4 |
 | 2026-11-26 | U1.4     | Added shared Button, Dialog, FormField, Card and EmptyState primitives with token-based styling; updated the overview empty state to use the shared components | pnpm check, build passed | U1.5 |
+| 2026-11-26 | U1.5     | Added workspace placeholder pages for Projects, My Tasks, Board, List and Settings; added responsive sidebar states, route-aware active navigation and Escape-close mobile navigation | pnpm check, build passed | U2.1 |

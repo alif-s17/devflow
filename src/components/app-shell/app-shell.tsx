@@ -1,12 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
-type IconName = "chevron" | "grid" | "menu" | "plus" | "search" | "x";
+type IconName =
+  "board" | "chevron" | "grid" | "list" | "menu" | "plus" | "search" | "settings" | "tasks" | "x";
 
 const navigation = [
   { href: "/workspaces/demo/overview", label: "Overview", icon: "grid" as const },
+  { href: "/workspaces/demo/projects", label: "Projects", icon: "board" as const },
+  { href: "/workspaces/demo/my-tasks", label: "My tasks", icon: "tasks" as const },
+  { href: "/workspaces/demo/board", label: "Board", icon: "board" as const },
+  { href: "/workspaces/demo/list", label: "List", icon: "list" as const },
+  { href: "/workspaces/demo/settings", label: "Settings", icon: "settings" as const },
 ];
 
 function Icon({ name }: { name: IconName }) {
@@ -33,6 +40,38 @@ function Icon({ name }: { name: IconName }) {
         <rect x="14" y="4" width="6" height="6" rx="1" />
         <rect x="4" y="14" width="6" height="6" rx="1" />
         <rect x="14" y="14" width="6" height="6" rx="1" />
+      </svg>
+    );
+  }
+  if (name === "board") {
+    return (
+      <svg aria-hidden="true" {...common} className="size-[18px]">
+        <rect x="4" y="4" width="6" height="16" rx="1" />
+        <rect x="14" y="4" width="6" height="10" rx="1" />
+      </svg>
+    );
+  }
+  if (name === "list") {
+    return (
+      <svg aria-hidden="true" {...common} className="size-[18px]">
+        <path d="M8 6h12M8 12h12M8 18h12" />
+        <path d="M4 6h.01M4 12h.01M4 18h.01" strokeWidth={3} />
+      </svg>
+    );
+  }
+  if (name === "settings") {
+    return (
+      <svg aria-hidden="true" {...common} className="size-[18px]">
+        <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+        <path d="m4.9 15.2-1.4 1.4 1.9 1.9 1.4-1.4M8.8 19.1v2h2.7v-2M15.2 19.1v2h2.7v-2M19.1 15.2l1.4 1.4-1.9 1.9-1.4-1.4M19.1 8.8l1.4-1.4-1.9-1.9-1.4 1.4M15.2 4.9v-2h-2.7v2M8.8 4.9v-2H6.1v2M4.9 8.8 3.5 7.4l1.9-1.9 1.4 1.4" />
+      </svg>
+    );
+  }
+  if (name === "tasks") {
+    return (
+      <svg aria-hidden="true" {...common} className="size-[18px]">
+        <rect x="5" y="4" width="14" height="16" rx="2" />
+        <path d="m8 9 1.5 1.5L12 8M8 14h8" />
       </svg>
     );
   }
@@ -65,10 +104,10 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
-function Sidebar({ onClose }: { onClose?: () => void }) {
+function Sidebar({ onClose, currentPath }: { onClose?: () => void; currentPath: string }) {
   return (
     <aside
-      className="flex h-full w-60 shrink-0 flex-col border-r bg-surface"
+      className="group flex h-full w-60 shrink-0 flex-col border-r bg-surface md:w-[72px] lg:w-60"
       aria-label="Workspace navigation"
     >
       <div className="flex h-16 items-center justify-between border-b px-4">
@@ -81,13 +120,15 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
             D
           </span>
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 flex-1 lg:block md:hidden">
             <span className="block truncate text-sm font-semibold">Demo workspace</span>
             <span className="block truncate text-xs text-muted-foreground">
               Workspace placeholder
             </span>
           </span>
-          <Icon name="chevron" />
+          <span className="lg:block md:hidden">
+            <Icon name="chevron" />
+          </span>
         </button>
         {onClose ? (
           <button
@@ -102,27 +143,28 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
       </div>
 
       <nav className="flex-1 p-3" aria-label="Primary">
-        <p className="px-3 pb-2 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+        <p className="px-3 pb-2 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground lg:block md:hidden">
           Workspace
         </p>
         {navigation.map((item) => {
-          const isActive = true;
+          const isActive = currentPath === item.href;
           return (
             <Link
               key={item.href}
               href={item.href}
               onClick={onClose}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-surface-raised hover:text-foreground"}`}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors md:justify-center md:px-0 lg:justify-start lg:px-3 ${isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-surface-raised hover:text-foreground"}`}
               aria-current={isActive ? "page" : undefined}
+              title={item.label}
             >
               <Icon name={item.icon} />
-              {item.label}
+              <span className="lg:inline md:hidden">{item.label}</span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="border-t p-4 text-xs leading-5 text-muted-foreground">
+      <div className="border-t p-4 text-xs leading-5 text-muted-foreground lg:block md:hidden">
         More workspace tools will appear here as they become available.
       </div>
     </aside>
@@ -131,11 +173,23 @@ function Sidebar({ onClose }: { onClose?: () => void }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsSidebarOpen(false);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSidebarOpen]);
 
   return (
     <div className="flex min-h-screen flex-1 bg-background">
       <div className="hidden md:block">
-        <Sidebar />
+        <Sidebar currentPath={pathname} />
       </div>
       {isSidebarOpen ? (
         <div
@@ -146,8 +200,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ) : null}
       <div
         className={`fixed inset-y-0 left-0 z-50 transition-transform md:hidden ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Workspace navigation"
       >
-        <Sidebar onClose={() => setIsSidebarOpen(false)} />
+        <Sidebar onClose={() => setIsSidebarOpen(false)} currentPath={pathname} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 shrink-0 items-center justify-between border-b bg-surface px-4 sm:px-6">
