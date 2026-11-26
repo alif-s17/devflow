@@ -6,14 +6,14 @@
 
 Mark ✅ only when the code is committed and the relevant checks passed.
 
-**Current unit:** U1 · **Next task:** U1.3
+**Current unit:** U1 · **Next task:** U1.4
 
 ## Summary
 
 | Unit                |  Tasks |  Done | Status |
 | ------------------- | -----: | ----: | :----: |
 | U0 Setup            |      7 |     7 |   ✅   |
-| U1 App shell        |      5 |     2 |   🟡   |
+| U1 App shell        |      5 |     3 |   🟡   |
 | U2 Database         |      6 |     0 |   ⬜   |
 | U3 Auth             |      6 |     0 |   ⬜   |
 | U4 Workspaces       |      6 |     0 |   ⬜   |
@@ -24,7 +24,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U9 Real provider    |      4 |     0 |   ⬜   |
 | U10 Polish          |      3 |     0 |   ⬜   |
 | U11 Release         |      7 |     0 |   ⬜   |
-| **Total**           | **70** | **9** |        |
+| **Total**           | **70** | **10** |        |
 
 ## U0 — Setup
 
@@ -44,7 +44,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | ---- | ----------------------------------------------- | :----: | ----- |
 | U1.1 | Tailwind, shadcn/ui and design tokens           |   ✅   | Semantic light/dark tokens, elevation shadows, shadcn configuration and accessibility defaults added |
 | U1.2 | Route groups and layouts                        |   ✅   | Added marketing, auth and app route-group layouts; moved the home route into marketing and set DevFlow metadata |
-| U1.3 | Sidebar, header, workspace switcher placeholder |   ⬜   |       |
+| U1.3 | Sidebar, header, workspace switcher placeholder |   ✅   | Responsive app shell and demo overview route added; switcher remains a labeled U4 placeholder |
 | U1.4 | Shared button, dialog, form, card, empty state  |   ⬜   |       |
 | U1.5 | Placeholder pages; responsive and focus check   |   ⬜   |       |
 
@@ -176,3 +176,4 @@ None recorded.
 | 2026-11-26 | U1.1     | Tailwind semantic tokens and shadcn/ui configuration added; light/dark themes, focus ring and reduced-motion defaults included | format:check, lint, typecheck, build passed | U1.2 |
 | 2026-11-26 | U1.1     | Updated UI context reviewed; reusable light/dark elevation tokens added for cards, raised surfaces and floating layers | format:check, lint, typecheck, build passed | U1.2 |
 | 2026-11-26 | U1.2     | Added marketing, auth and app route groups with shared layout boundaries; moved the home route into marketing and replaced starter metadata | check, typecheck, build passed | U1.3 |
+| 2026-11-26 | U1.3     | Added responsive app shell with sidebar, header actions, active overview navigation and a labeled workspace switcher placeholder; added demo workspace overview route | pnpm check, build passed | U1.4 |
