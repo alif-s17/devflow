@@ -1,0 +1,173 @@
+# DevFlow — Progress Tracker
+
+> Last updated: 2026-11-26
+
+**Status:** ⬜ Not started · 🟡 Working · 🔴 Incomplete (blocked, failing or partly done) · ✅ Completed
+
+Mark ✅ only when the code is committed and the relevant checks passed.
+
+**Current unit:** U0 · **Next task:** U0.7
+
+## Summary
+
+| Unit                |  Tasks |  Done | Status |
+| ------------------- | -----: | ----: | :----: |
+| U0 Setup            |      7 |     5 |   🟡   |
+| U1 App shell        |      5 |     0 |   ⬜   |
+| U2 Database         |      6 |     0 |   ⬜   |
+| U3 Auth             |      6 |     0 |   ⬜   |
+| U4 Workspaces       |      6 |     0 |   ⬜   |
+| U5 Projects & tasks |      8 |     0 |   ⬜   |
+| U6 Kanban           |      6 |     0 |   ⬜   |
+| U7 Dashboard        |      5 |     0 |   ⬜   |
+| U8 AI foundation    |      7 |     0 |   ⬜   |
+| U9 Real provider    |      4 |     0 |   ⬜   |
+| U10 Polish          |      3 |     0 |   ⬜   |
+| U11 Release         |      7 |     0 |   ⬜   |
+| **Total**           | **70** | **0** |        |
+
+## U0 — Setup
+
+| ID   | Task                                               | Status | Notes                                                               |
+| ---- | -------------------------------------------------- | :----: | ------------------------------------------------------------------- |
+| U0.1 | Create GitHub repository                           |   ⬜   |                                                                     |
+| U0.2 | Install/check Node.js LTS and pnpm                 |   ✅   | Node.js v26.13.1; pnpm v12.23.0                                     |
+| U0.3 | Scaffold Next.js TypeScript app and run it         |   ✅   | Next.js 16.4.6 app runs at http://localhost:3000; tsc and lint pass |
+| U0.4 | Configure ESLint, Prettier and check scripts       |   ✅   | Prettier, ESLint integration, format/typecheck/check scripts configured; lint, typecheck and build pass |
+| U0.5 | Add `.env.example`, ignore `.env.local`            |   ✅   | Added documented environment template; `.env*` ignored with `.env.example` explicitly allowed |
+| U0.6 | Add README and context docs; configure agent files |   ✅   | README, agent entrypoints, real commands and project links documented |
+| U0.7 | First commit and push; verify clean install        |   ⬜   |                                                                     |
+
+## U1 — App shell
+
+| ID   | Task                                            | Status | Notes |
+| ---- | ----------------------------------------------- | :----: | ----- |
+| U1.1 | Tailwind, shadcn/ui and design tokens           |   ⬜   |       |
+| U1.2 | Route groups and layouts                        |   ⬜   |       |
+| U1.3 | Sidebar, header, workspace switcher placeholder |   ⬜   |       |
+| U1.4 | Shared button, dialog, form, card, empty state  |   ⬜   |       |
+| U1.5 | Placeholder pages; responsive and focus check   |   ⬜   |       |
+
+## U2 — Database
+
+| ID   | Task                                    | Status | Notes                          |
+| ---- | --------------------------------------- | :----: | ------------------------------ |
+| U2.1 | Provision development PostgreSQL        |   ⬜   |                                |
+| U2.2 | Configure Prisma and database client    |   ⬜   |                                |
+| U2.3 | User, Workspace, WorkspaceMember models |   ⬜   |                                |
+| U2.4 | Project and Task models, enums, indexes |   ⬜   | `milestoneId` is added in U8.4 |
+| U2.5 | First migration and safe seed script    |   ⬜   |                                |
+| U2.6 | Database tests and design doc           |   ⬜   |                                |
+
+## U3 — Authentication and authorization
+
+| ID   | Task                                        | Status | Notes |
+| ---- | ------------------------------------------- | :----: | ----- |
+| U3.1 | Verify and integrate Better Auth + Prisma   |   ⬜   |       |
+| U3.2 | Sign-up, sign-in, sign-out                  |   ⬜   |       |
+| U3.3 | Protected layouts and session helper        |   ⬜   |       |
+| U3.4 | Role policies and `requirePermission`       |   ⬜   |       |
+| U3.5 | Basic profile page                          |   ⬜   |       |
+| U3.6 | Anonymous, Viewer and cross-workspace tests |   ⬜   |       |
+
+## U4 — Workspaces
+
+| ID   | Task                                                   | Status | Notes                                    |
+| ---- | ------------------------------------------------------ | :----: | ---------------------------------------- |
+| U4.1 | Create and rename workspace                            |   ⬜   | Record activity once U5.3 adds the model |
+| U4.2 | Workspace switcher                                     |   ⬜   |                                          |
+| U4.3 | Invitation link create and accept                      |   ⬜   | Adds Invitation model                    |
+| U4.4 | Member list and role changes                           |   ⬜   |                                          |
+| U4.5 | Member removal, ownership transfer, workspace deletion |   ⬜   | Soft delete (D9)                         |
+| U4.6 | Invitation and role edge-case tests                    |   ⬜   |                                          |
+
+## U5 — Projects and tasks
+
+| ID   | Task                                      | Status | Notes                                    |
+| ---- | ----------------------------------------- | :----: | ---------------------------------------- |
+| U5.1 | Project create, edit, archive             |   ⬜   |                                          |
+| U5.2 | Project list and overview                 |   ⬜   |                                          |
+| U5.3 | Task create, edit, delete                 |   ⬜   | Adds Activity model; record from here on |
+| U5.4 | Status, priority, due date, assignee      |   ⬜   |                                          |
+| U5.5 | Labels and one-level subtasks             |   ⬜   | Adds Label and TaskLabel models          |
+| U5.6 | Task drawer                               |   ⬜   |                                          |
+| U5.7 | Search, filters, pagination               |   ⬜   |                                          |
+| U5.8 | Validation, permission and UI state tests |   ⬜   |                                          |
+
+## U6 — Kanban and collaboration
+
+| ID   | Task                                          | Status | Notes                                     |
+| ---- | --------------------------------------------- | :----: | ----------------------------------------- |
+| U6.1 | Board columns and task cards                  |   ⬜   |                                           |
+| U6.2 | dnd-kit drag with keyboard alternative        |   ⬜   |                                           |
+| U6.3 | Persist status and order; rollback on failure |   ⬜   |                                           |
+| U6.4 | Comments                                      |   ⬜   | Adds Comment model                        |
+| U6.5 | Activity history                              |   ⬜   | Display history; recording starts earlier |
+| U6.6 | Board and comment tests                       |   ⬜   |                                           |
+
+## U7 — Dashboard and analytics
+
+| ID   | Task                                      | Status | Notes |
+| ---- | ----------------------------------------- | :----: | ----- |
+| U7.1 | Project progress calculation and tests    |   ⬜   |       |
+| U7.2 | Counts by status and priority with charts |   ⬜   |       |
+| U7.3 | Overdue and upcoming tasks                |   ⬜   |       |
+| U7.4 | My Tasks view                             |   ⬜   |       |
+| U7.5 | Basic team workload view                  |   ⬜   |       |
+
+## U8 — AI foundation
+
+| ID   | Task                                     | Status | Notes                      |
+| ---- | ---------------------------------------- | :----: | -------------------------- |
+| U8.1 | `LlmProvider` interface and config       |   ⬜   |                            |
+| U8.2 | Mock provider and disabled state         |   ⬜   |                            |
+| U8.3 | Zod output schemas                       |   ⬜   |                            |
+| U8.4 | Milestone, AiRun, AiProposal models      |   ⬜   | Also adds Task.milestoneId |
+| U8.5 | Timeouts, retries, errors, usage logging |   ⬜   |                            |
+| U8.6 | Breakdown form and editable proposal UI  |   ⬜   |                            |
+| U8.7 | Approval with re-authorization and tests |   ⬜   |                            |
+
+## U9 — Real provider
+
+| ID   | Task                                       | Status | Notes |
+| ---- | ------------------------------------------ | :----: | ----- |
+| U9.1 | Anthropic adapter                          |   ⬜   |       |
+| U9.2 | Server-only key and model configuration    |   ⬜   |       |
+| U9.3 | Provider failure tests                     |   ⬜   |       |
+| U9.4 | Small evaluation set and known limitations |   ⬜   |       |
+
+## U10 — Polish
+
+| ID    | Task                              | Status | Notes |
+| ----- | --------------------------------- | :----: | ----- |
+| U10.1 | Responsive refinements            |   ⬜   |       |
+| U10.2 | Keyboard and accessibility review |   ⬜   |       |
+| U10.3 | Performance review                |   ⬜   |       |
+
+## U11 — Release
+
+| ID    | Task                                            | Status | Notes |
+| ----- | ----------------------------------------------- | :----: | ----- |
+| U11.1 | Fill unit and integration test gaps             |   ⬜   |       |
+| U11.2 | Playwright critical journey                     |   ⬜   |       |
+| U11.3 | Security review and rate limits                 |   ⬜   |       |
+| U11.4 | GitHub Actions CI                               |   ⬜   |       |
+| U11.5 | Preview and production environments, migrations |   ⬜   |       |
+| U11.6 | Deploy, smoke test, backup and rollback notes   |   ⬜   |       |
+| U11.7 | README, screenshots, limitations                |   ⬜   |       |
+
+## Backlog (not counted)
+
+- **R2:** notifications and inbox, mentions, milestone management, dependencies, saved views, calendar, real-time
+- **R3:** assistant, task refinement, summaries, risk insights, agent tools
+
+## Known issues
+
+None recorded.
+
+## Session log
+
+| Date       | Task     | What happened             | Checks run | Next |
+| ---------- | -------- | ------------------------- | ---------- | ---- |
+| 2026-11-26 | Planning | Context documents drafted | –          | U0.1 |
+| 2026-11-26 | U0.6     | README and agent context updated; setup commands documented | format:check, lint, typecheck, build passed | U0.7 |
