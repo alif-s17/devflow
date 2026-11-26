@@ -1,3 +1,5 @@
+import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState } from "@/components/ui";
+
 export default function WorkspaceOverviewPage() {
   return (
     <div className="mx-auto max-w-6xl p-6 sm:p-8">
@@ -8,19 +10,18 @@ export default function WorkspaceOverviewPage() {
           Your workspace shell is ready. Projects and tasks will appear here next.
         </p>
       </div>
-      <section
-        className="rounded-xl border bg-surface p-6 shadow-card"
-        aria-labelledby="getting-started-heading"
-      >
-        <h2 id="getting-started-heading" className="text-lg font-semibold">
-          Getting started
-        </h2>
-        <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
-          The workspace switcher is a placeholder for now. Once workspaces and projects are
-          connected, this overview will become your home for progress, overdue work and upcoming
-          tasks.
-        </p>
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle>Getting started</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <EmptyState
+            title="No projects yet"
+            description="Create your first project to bring progress, overdue work and upcoming tasks into this overview."
+            action={<Button>New project</Button>}
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 }
