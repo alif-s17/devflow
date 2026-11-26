@@ -171,3 +171,4 @@ None recorded.
 | ---------- | -------- | ------------------------- | ---------- | ---- |
 | 2026-11-26 | Planning | Context documents drafted | –          | U0.1 |
 | 2026-11-26 | U0.6     | README and agent context updated; setup commands documented | format:check, lint, typecheck, build passed | U0.7 |
+| 2026-11-26 | U0.7     | Initial tree committed and pushed to GitHub; frozen install and production validation passed | install --frozen-lockfile, check, build passed | U1.1 |
