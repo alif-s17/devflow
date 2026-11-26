@@ -42,7 +42,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 
 | ID   | Task                                            | Status | Notes |
 | ---- | ----------------------------------------------- | :----: | ----- |
-| U1.1 | Tailwind, shadcn/ui and design tokens           |   ✅   | Semantic light/dark tokens, shadcn configuration and accessibility defaults added |
+| U1.1 | Tailwind, shadcn/ui and design tokens           |   ✅   | Semantic light/dark tokens, elevation shadows, shadcn configuration and accessibility defaults added |
 | U1.2 | Route groups and layouts                        |   ⬜   |       |
 | U1.3 | Sidebar, header, workspace switcher placeholder |   ⬜   |       |
 | U1.4 | Shared button, dialog, form, card, empty state  |   ⬜   |       |
@@ -174,3 +174,4 @@ None recorded.
 | 2026-11-26 | U0.6     | README and agent context updated; setup commands documented | format:check, lint, typecheck, build passed | U0.7 |
 | 2026-11-26 | U0.7     | Initial tree committed and pushed to GitHub; frozen install and production validation passed | install --frozen-lockfile, check, build passed | U1.1 |
 | 2026-11-26 | U1.1     | Tailwind semantic tokens and shadcn/ui configuration added; light/dark themes, focus ring and reduced-motion defaults included | format:check, lint, typecheck, build passed | U1.2 |
+| 2026-11-26 | U1.1     | Updated UI context reviewed; reusable light/dark elevation tokens added for cards, raised surfaces and floating layers | format:check, lint, typecheck, build passed | U1.2 |
