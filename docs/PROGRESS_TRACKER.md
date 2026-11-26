@@ -6,13 +6,13 @@
 
 Mark ✅ only when the code is committed and the relevant checks passed.
 
-**Current unit:** U0 · **Next task:** U0.7
+**Current unit:** U0 · **Next task:** U1.1
 
 ## Summary
 
 | Unit                |  Tasks |  Done | Status |
 | ------------------- | -----: | ----: | :----: |
-| U0 Setup            |      7 |     5 |   🟡   |
+| U0 Setup            |      7 |     7 |   ✅   |
 | U1 App shell        |      5 |     0 |   ⬜   |
 | U2 Database         |      6 |     0 |   ⬜   |
 | U3 Auth             |      6 |     0 |   ⬜   |
@@ -30,13 +30,13 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 
 | ID   | Task                                               | Status | Notes                                                               |
 | ---- | -------------------------------------------------- | :----: | ------------------------------------------------------------------- |
-| U0.1 | Create GitHub repository                           |   ⬜   |                                                                     |
+| U0.1 | Create GitHub repository                           |   ✅   | Repository created at https://github.com/alif-s17/devflow |
 | U0.2 | Install/check Node.js LTS and pnpm                 |   ✅   | Node.js v26.13.1; pnpm v12.23.0                                     |
 | U0.3 | Scaffold Next.js TypeScript app and run it         |   ✅   | Next.js 16.4.6 app runs at http://localhost:3000; tsc and lint pass |
 | U0.4 | Configure ESLint, Prettier and check scripts       |   ✅   | Prettier, ESLint integration, format/typecheck/check scripts configured; lint, typecheck and build pass |
 | U0.5 | Add `.env.example`, ignore `.env.local`            |   ✅   | Added documented environment template; `.env*` ignored with `.env.example` explicitly allowed |
 | U0.6 | Add README and context docs; configure agent files |   ✅   | README, agent entrypoints, real commands and project links documented |
-| U0.7 | First commit and push; verify clean install        |   ⬜   |                                                                     |
+| U0.7 | First commit and push; verify clean install        |   ✅   | Frozen install, checks and build pass; committed and pushed |
 
 ## U1 — App shell
 
@@ -170,5 +170,6 @@ None recorded.
 | Date       | Task     | What happened             | Checks run | Next |
 | ---------- | -------- | ------------------------- | ---------- | ---- |
 | 2026-11-26 | Planning | Context documents drafted | –          | U0.1 |
+| 2026-11-26 | U0.1     | GitHub repository verified at https://github.com/alif-s17/devflow | repository page and main branch verified | U0.2 |
 | 2026-11-26 | U0.6     | README and agent context updated; setup commands documented | format:check, lint, typecheck, build passed | U0.7 |
 | 2026-11-26 | U0.7     | Initial tree committed and pushed to GitHub; frozen install and production validation passed | install --frozen-lockfile, check, build passed | U1.1 |
