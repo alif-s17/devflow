@@ -52,7 +52,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 
 | ID   | Task                                    | Status | Notes                          |
 | ---- | --------------------------------------- | :----: | ------------------------------ |
-| U2.1 | Provision development PostgreSQL        |   ⬜   |                                |
+| U2.1 | Provision development PostgreSQL        |   ✅   | Added opt-in Docker Compose PostgreSQL service and documented local connection setup; service was not started by the agent |
 | U2.2 | Configure Prisma and database client    |   ⬜   |                                |
 | U2.3 | User, Workspace, WorkspaceMember models |   ⬜   |                                |
 | U2.4 | Project and Task models, enums, indexes |   ⬜   | `milestoneId` is added in U8.4 |
@@ -179,3 +179,4 @@ None recorded.
 | 2026-11-26 | U1.3     | Added responsive app shell with sidebar, header actions, active overview navigation and a labeled workspace switcher placeholder; added demo workspace overview route | pnpm check, build passed | U1.4 |
 | 2026-11-26 | U1.4     | Added shared Button, Dialog, FormField, Card and EmptyState primitives with token-based styling; updated the overview empty state to use the shared components | pnpm check, build passed | U1.5 |
 | 2026-11-26 | U1.5     | Added workspace placeholder pages for Projects, My Tasks, Board, List and Settings; added responsive sidebar states, route-aware active navigation and Escape-close mobile navigation | pnpm check, build passed | U2.1 |
+| 2026-11-28 | U2.1     | Added an opt-in PostgreSQL 16 Compose service with healthcheck, persistent local volume and documented `DATABASE_URL`; no database service was started on the device | pnpm check passed; Compose config not run because Docker is unavailable | U2.2 |

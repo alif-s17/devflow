@@ -12,18 +12,20 @@ The repository is in the setup phase. The Next.js app runs locally, and the curr
 
 - Node.js 26 LTS or a compatible current LTS release
 - pnpm 12 (`corepack enable` can activate the package manager declared in `package.json`)
+- Docker Desktop or another Docker Compose-compatible runtime (only needed for the optional local PostgreSQL service)
 
 ## Local setup
 
 ```bash
 pnpm install
 Copy-Item .env.example .env.local
+docker compose up -d postgres
 pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000). The current setup can run without a database or AI provider; later units add those integrations.
 
-Never commit `.env.local` or put secrets in `NEXT_PUBLIC_*` variables. See [.env.example](./.env.example) for the documented configuration surface.
+The Compose file provisions PostgreSQL with the development-only credentials used by `.env.example`. Stop it with `docker compose down`; add `-v` only when you intentionally want to remove the local database volume. Never commit `.env.local` or put secrets in `NEXT_PUBLIC_*` variables. See [.env.example](./.env.example) for the documented configuration surface.
 
 ## Commands
 
