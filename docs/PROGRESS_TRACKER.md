@@ -6,7 +6,7 @@
 
 Mark ✅ only when the code is committed and the relevant checks passed.
 
-**Current unit:** U2 · **Next task:** U2.1
+**Current unit:** U2 · **Next task:** U2.4
 
 ## Summary
 
@@ -14,7 +14,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | ------------------- | -----: | ----: | :----: |
 | U0 Setup            |      7 |     7 |   ✅   |
 | U1 App shell        |      5 |     5 |   ✅   |
-| U2 Database         |      6 |     0 |   ⬜   |
+| U2 Database         |      6 |     1 |   🟢   |
 | U3 Auth             |      6 |     0 |   ⬜   |
 | U4 Workspaces       |      6 |     0 |   ⬜   |
 | U5 Projects & tasks |      8 |     0 |   ⬜   |
@@ -54,7 +54,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | ---- | --------------------------------------- | :----: | ------------------------------ |
 | U2.1 | Provision development PostgreSQL        |   ✅   | Added opt-in Docker Compose PostgreSQL service and documented local connection setup; service was not started by the agent |
 | U2.2 | Configure Prisma and database client    |   ✅   | Added Prisma 6.19 client/CLI, PostgreSQL datasource, generated-client scripts and a development-safe server singleton |
-| U2.3 | User, Workspace, WorkspaceMember models |   ⬜   |                                |
+| U2.3 | User, Workspace, WorkspaceMember models |   ✅   | Added role enum, workspace soft-delete field, scoped membership key/indexes, and initial migration |
 | U2.4 | Project and Task models, enums, indexes |   ⬜   | `milestoneId` is added in U8.4 |
 | U2.5 | First migration and safe seed script    |   ⬜   |                                |
 | U2.6 | Database tests and design doc           |   ⬜   |                                |
@@ -181,3 +181,4 @@ None recorded.
 | 2026-11-26 | U1.5     | Added workspace placeholder pages for Projects, My Tasks, Board, List and Settings; added responsive sidebar states, route-aware active navigation and Escape-close mobile navigation | pnpm check, build passed | U2.1 |
 | 2026-11-28 | U2.1     | Added an opt-in PostgreSQL 16 Compose service with healthcheck, persistent local volume and documented `DATABASE_URL`; no database service was started on the device | pnpm check passed; Compose config not run because Docker is unavailable | U2.2 |
 | 2026-11-28 | U2.2     | Configured Prisma against the Compose PostgreSQL service, added the reusable server client and database validation/generation scripts | Docker healthcheck, `pnpm db:validate`, `pnpm db:generate`, pnpm check passed | U2.3 |
+| 2026-11-28 | U2.3     | Added User, Workspace and WorkspaceMember Prisma models with Role enum, tenant membership constraints, and the first migration | `pnpm db:validate` with documented local URL, `pnpm db:generate`, pnpm check passed; migration SQL generated without a running database | U2.4 |
