@@ -20,6 +20,8 @@ The repository is in the setup phase. The Next.js app runs locally, and the curr
 pnpm install
 Copy-Item .env.example .env.local
 docker compose up -d postgres
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
@@ -39,6 +41,13 @@ The Compose file provisions PostgreSQL with the development-only credentials use
 | `pnpm check`        | Run formatting, lint, and type checks        |
 | `pnpm build`        | Create a production build                    |
 | `pnpm start`        | Serve a production build                     |
+| `pnpm db:migrate`   | Apply committed migrations to the database   |
+| `pnpm db:seed`      | Add or refresh local development fixtures    |
+
+`pnpm db:seed` is intentionally blocked when `NODE_ENV=production` and is
+safe to run repeatedly. It creates the `demo@devflow.local` user, a demo
+workspace, one project, and two tasks. Do not run it against a production
+database.
 
 Tests and end-to-end commands will be added when their respective tooling is introduced.
 

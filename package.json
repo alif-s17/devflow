@@ -9,6 +9,8 @@
     "format:check": "prettier --check .",
     "build": "next build",
     "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
     "db:validate": "prisma validate",
     "start": "next start",
     "lint": "eslint .",
@@ -33,5 +35,8 @@
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.23.0",
+  "prisma": {
+    "seed": "node prisma/seed.mjs"
+  }
 }
