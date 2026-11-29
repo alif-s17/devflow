@@ -14,7 +14,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | ------------------- | -----: | ----: | :----: |
 | U0 Setup            |      7 |     7 |   ✅   |
 | U1 App shell        |      5 |     5 |   ✅   |
-| U2 Database         |      6 |     3 |   🟢   |
+| U2 Database         |      6 |     4 |   🟢   |
 | U3 Auth             |      6 |     0 |   ⬜   |
 | U4 Workspaces       |      6 |     0 |   ⬜   |
 | U5 Projects & tasks |      8 |     0 |   ⬜   |
@@ -57,7 +57,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U2.3 | User, Workspace, WorkspaceMember models |   ✅   | Added role enum, workspace soft-delete field, scoped membership key/indexes, and initial migration |
 | U2.4 | Project and Task models, enums, indexes |   ✅   | Added Project/Task models, status and priority enums, scoped relations and indexes; `milestoneId` is added in U8.4 |
 | U2.5 | First migration and safe seed script    |   ✅   | Added migration lock, guarded idempotent development seed, migration/seed scripts and setup documentation |
-| U2.6 | Database tests and design doc           |   ⬜   |                                |
+| U2.6 | Database tests and design doc           |   ✅   | Added Vitest integration coverage and database design doc; migrations applied and all 3 database tests passed |
 
 ## U3 — Authentication and authorization
 
@@ -184,3 +184,5 @@ None recorded.
 | 2026-11-28 | U2.3     | Added User, Workspace and WorkspaceMember Prisma models with Role enum, tenant membership constraints, and the first migration | `pnpm db:validate` with documented local URL, `pnpm db:generate`, pnpm check passed; migration SQL generated without a running database | U2.4 |
 | 2026-11-29 | U2.4     | Added Project and Task Prisma models, ProjectStatus/TaskStatus/Priority enums, one-level subtasks, scoped relations and required indexes; left `milestoneId` for U8.4 | `pnpm db:validate` with documented local URL, `pnpm db:generate`, `pnpm check`, `git diff --check` passed; migration consistency command unavailable because the existing migrations directory has no `migration_lock.toml` | U2.5 |
 | 2026-11-29 | U2.5     | Added PostgreSQL migration lock, idempotent development seed for a demo user/workspace/project/tasks, guarded production execution, and documented `db:migrate`/`db:seed` commands | `pnpm db:validate`, `pnpm db:generate`, `node --check prisma/seed.mjs`, `pnpm check`, production guard passed; seed blocked by unavailable PostgreSQL (`P1001`), migration diff requires an unavailable shadow database | U2.6 |
+| 2026-11-29 | U2.6     | Added Vitest database integration tests for workspace scoping, defaults, task hierarchy, and uniqueness; added `docs/DATABASE_DESIGN.md` and README test guidance | `pnpm test` passed with 3 tests skipped because `DATABASE_URL` is not configured; `pnpm check` passed; `pnpm db:generate` passed; `pnpm db:validate` passed with the documented local URL; PostgreSQL integration execution remains unavailable (`P1001`) | Start PostgreSQL test DB, run `pnpm db:migrate`, then rerun `pnpm test` and complete U2.6 |
+| 2026-11-29 | U2.6     | Retried against the running PostgreSQL Compose service; applied all committed migrations and verified workspace scoping, defaults/subtasks, and uniqueness constraints | `docker compose ps` healthy; `pnpm db:migrate` passed; `pnpm test` passed with 3/3 tests | U3.3 |

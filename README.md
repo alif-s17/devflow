@@ -43,13 +43,17 @@ The Compose file provisions PostgreSQL with the development-only credentials use
 | `pnpm start`        | Serve a production build                     |
 | `pnpm db:migrate`   | Apply committed migrations to the database   |
 | `pnpm db:seed`      | Add or refresh local development fixtures    |
+| `pnpm test`         | Run database integration tests               |
 
 `pnpm db:seed` is intentionally blocked when `NODE_ENV=production` and is
 safe to run repeatedly. It creates the `demo@devflow.local` user, a demo
 workspace, one project, and two tasks. Do not run it against a production
 database.
 
-Tests and end-to-end commands will be added when their respective tooling is introduced.
+Database integration tests use the configured `DATABASE_URL`. If it is not set,
+the tests are skipped with an explicit message; use a migrated disposable
+PostgreSQL database for a full run. See [docs/DATABASE_DESIGN.md](./docs/DATABASE_DESIGN.md)
+for schema constraints and test coverage.
 
 ## Project context
 
