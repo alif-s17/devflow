@@ -4,6 +4,13 @@ import { requirePermission } from "@/modules/auth/require-permission";
 
 import { validateWorkspaceName } from "./workspace-validation";
 
+export type WorkspaceSummary = {
+  id: string;
+  name: string;
+  slug: string;
+  role: "OWNER" | "ADMIN" | "MEMBER" | "VIEWER";
+};
+
 function slugify(name: string) {
   return name
     .toLowerCase()
@@ -33,6 +40,37 @@ export async function getFirstWorkspaceForUser(userId: string) {
     },
     orderBy: { createdAt: "asc" },
     select: { id: true, name: true, slug: true },
+  });
+}
+
+export async function getWorkspacesForUser(userId: string): Promise<WorkspaceSummary[]> {
+  const workspaces = await db.workspace.findMany({
+    where: {
+      deletedAt: null,
+      memberships: { some: { userId } },
+    },
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      memberships: {
+        where: { userId },
+        select: { role: true },
+      },
+    },
+  });
+
+  return workspaces.flatMap((workspace) => {
+    const membership = workspace.memberships[0];
+    return membership
+      ? {
+          id: workspace.id,
+          name: workspace.name,
+          slug: workspace.slug,
+          role: membership.role,
+        }
+      : [];
   });
 }
 

@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { WorkspaceSwitcher } from "@/components/app-shell/workspace-switcher";
+import type { WorkspaceSummary } from "@/modules/workspaces/workspace-service";
 
 type IconName =
   "board" | "chevron" | "grid" | "list" | "menu" | "plus" | "search" | "settings" | "tasks" | "x";
@@ -110,10 +112,12 @@ function Sidebar({
   onClose,
   currentPath,
   workspacePath,
+  workspaces,
 }: {
   onClose?: () => void;
   currentPath: string;
   workspacePath: string;
+  workspaces: WorkspaceSummary[];
 }) {
   return (
     <aside
@@ -121,25 +125,7 @@ function Sidebar({
       aria-label="Workspace navigation"
     >
       <div className="flex h-16 items-center justify-between border-b px-4">
-        <button
-          type="button"
-          className="group flex min-w-0 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-surface-raised"
-          aria-label="Workspace switcher placeholder"
-          title="Workspace switcher coming in U4"
-        >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
-            D
-          </span>
-          <span className="min-w-0 flex-1 lg:block md:hidden">
-            <span className="block truncate text-sm font-semibold">Demo workspace</span>
-            <span className="block truncate text-xs text-muted-foreground">
-              Workspace placeholder
-            </span>
-          </span>
-          <span className="lg:block md:hidden">
-            <Icon name="chevron" />
-          </span>
-        </button>
+        <WorkspaceSwitcher workspaces={workspaces} />
         {onClose ? (
           <button
             type="button"
@@ -182,7 +168,13 @@ function Sidebar({
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  workspaces,
+}: {
+  children: React.ReactNode;
+  workspaces: WorkspaceSummary[];
+}) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
   const workspaceId = pathname.match(/^\/workspaces\/([^/]+)/)?.[1] ?? "demo";
@@ -202,7 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-1 bg-background">
       <div className="hidden md:block">
-        <Sidebar currentPath={pathname} workspacePath={workspacePath} />
+        <Sidebar currentPath={pathname} workspacePath={workspacePath} workspaces={workspaces} />
       </div>
       {isSidebarOpen ? (
         <div
@@ -221,6 +213,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClose={() => setIsSidebarOpen(false)}
           currentPath={pathname}
           workspacePath={workspacePath}
+          workspaces={workspaces}
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -235,7 +228,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Icon name="menu" />
             </button>
             <div className="truncate text-sm text-muted-foreground">
-              <span className="hidden sm:inline">Demo workspace / </span>
+              <span className="hidden sm:inline">
+                {workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? "Workspaces"}{" "}
+                /{" "}
+              </span>
               <span className="font-medium text-foreground">Overview</span>
             </div>
           </div>

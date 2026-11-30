@@ -16,7 +16,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U1 App shell        |      5 |     5 |   ✅   |
 | U2 Database         |      6 |     4 |   🟢   |
 | U3 Auth             |      6 |     3 |   🟢   |
-| U4 Workspaces       |      6 |     1 |   🟢   |
+| U4 Workspaces       |      6 |     2 |   🟢   |
 | U5 Projects & tasks |      8 |     0 |   ⬜   |
 | U6 Kanban           |      6 |     0 |   ⬜   |
 | U7 Dashboard        |      5 |     0 |   ⬜   |
@@ -75,7 +75,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | ID   | Task                                                   | Status | Notes                                    |
 | ---- | ------------------------------------------------------ | :----: | ---------------------------------------- |
 | U4.1 | Create and rename workspace                            |   ✅   | Added validated create/rename services and server actions; activity remains deferred until U5.3 adds the model |
-| U4.2 | Workspace switcher                                     |   ⬜   |                                          |
+| U4.2 | Workspace switcher                                     |   ✅   | Added membership-scoped workspace list and accessible app-shell switcher |
 | U4.3 | Invitation link create and accept                      |   ⬜   | Adds Invitation model                    |
 | U4.4 | Member list and role changes                           |   ⬜   |                                          |
 | U4.5 | Member removal, ownership transfer, workspace deletion |   ⬜   | Soft delete (D9)                         |
@@ -193,3 +193,4 @@ None recorded.
 | 2026-11-30 | U3.5     | Added authenticated profile page with server-validated display-name updates, read-only email details, pending/success/error form states and a profile link in the app header | `pnpm check`, `pnpm test` (7 passed, 6 database/authorization integration tests skipped without `DATABASE_URL`), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warning | Commit U3.5; resolve the pending U3.4 commit, then continue with U3.6 |
 | 2026-11-30 | U3.6     | Added anonymous/authenticated session-guard tests and expanded database authorization coverage for same-user workspace scoping, Viewer write denial and cross-workspace denial | `pnpm check`, `pnpm test` (18/18 against the healthy local PostgreSQL service), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warning in this shell | Commit the scoped U3 changes, then continue with U4.1 |
 | 2026-11-30 | U4.1     | Added workspace creation with owner membership, workspace rename with settings authorization, validated forms, first-workspace routing and workspace-aware shell links; activity remains deferred until U5.3 | `pnpm check` passed; `pnpm test` passed (13 passed, 9 database tests skipped without `DATABASE_URL`); `pnpm build` passed with the existing missing `BETTER_AUTH_SECRET` warnings; `git diff --check` passed | Commit U4.1, then continue with U4.2 |
+| 2026-11-30 | U4.2     | Added membership-scoped workspace summaries and an accessible responsive switcher with active-workspace state, keyboard/outside-click close behavior, and create-workspace entry point | `pnpm check` passed; `DATABASE_URL=... pnpm test` passed (23/23); `pnpm build` passed with the existing missing `BETTER_AUTH_SECRET` warnings; `git diff --check` passed | Commit U4.2, then continue with U4.3 |
