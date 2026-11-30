@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { RenameWorkspaceForm } from "@/components/workspaces/workspace-form";
+import { InvitationForm, RenameWorkspaceForm } from "@/components/workspaces/workspace-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { requireSession } from "@/lib/session";
 import { getWorkspaceForUser } from "@/modules/workspaces/workspace-service";
@@ -31,6 +31,14 @@ export default async function SettingsPage({
         </CardHeader>
         <CardContent>
           <RenameWorkspaceForm workspaceId={workspace.id} name={workspace.name} />
+        </CardContent>
+      </Card>
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Invite a teammate</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <InvitationForm workspaceId={workspace.id} />
         </CardContent>
       </Card>
     </div>

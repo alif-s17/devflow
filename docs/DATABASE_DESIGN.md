@@ -14,6 +14,7 @@ before reading or changing tenant data.
 | `User` | Application identity placeholder before Better Auth integration | Unique email; stable cuid primary key |
 | `Workspace` | Tenant boundary | Unique slug; `deletedAt` supports soft deletion |
 | `WorkspaceMember` | User membership and role | Composite primary key on `(workspaceId, userId)`; role defaults to `MEMBER` |
+| `Invitation` | One-time workspace join link | Stores only a SHA-256 token hash; role, expiry and used timestamp are recorded |
 | `Project` | Workspace-scoped work container | Status defaults to `ACTIVE`; creator is retained with `Restrict` deletion |
 | `Task` | Project work item | Status defaults to `TODO`; priority defaults to `MEDIUM`; optional assignee and parent |
 
@@ -26,6 +27,7 @@ The `Role` enum is `OWNER`, `ADMIN`, `MEMBER`, or `VIEWER`. Task statuses are
 - Deleting a workspace cascades to memberships and projects.
 - Deleting a project cascades to its tasks.
 - Deleting a user cascades to memberships, but creator references restrict deletion.
+- Deleting a workspace cascades to invitations.
 - Deleting an assignee sets `assigneeId` to null.
 - Deleting a parent task sets `parentId` to null, preserving the child task.
 - A task parent is optional and represents the one-level-subtask feature. Service
@@ -44,6 +46,7 @@ workspace deletion operation.
 - `Task(projectId, status)` supports board/list queries by project and column.
 - `Task(assigneeId, dueDate)` supports My Tasks and due-date queries.
 - `Task.parentId` supports subtask lookup.
+- `Invitation(workspaceId, expiresAt)` supports workspace invitation expiry queries.
 
 ## Migration and seed policy
 
@@ -68,3 +71,7 @@ failure.
 The integration fixture uses dedicated `u26-*` identifiers and cleans them up in
 the test lifecycle. It must only run against a disposable development/test
 database, never production.
+
+U4.3 invitation integration coverage uses dedicated `u43-*` identifiers and
+verifies manager authorization, hashed tokens, one-time acceptance, role
+assignment and expiry handling.
