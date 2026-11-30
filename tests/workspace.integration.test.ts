@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AuthorizationError } from "@/lib/errors";
 import {
   createWorkspace,
+  deleteWorkspace,
   getWorkspacesForUser,
   renameWorkspace,
 } from "@/modules/workspaces/workspace-service";
@@ -111,6 +112,15 @@ describe.skipIf(!canRunDatabaseTests)("workspace service", () => {
 
     await db.workspaceMember.deleteMany({ where: { workspaceId: otherWorkspaceId } });
     await db.workspace.delete({ where: { id: otherWorkspaceId } });
+  });
+
+  it("soft-deletes a workspace and hides it from workspace selection", async () => {
+    await expect(deleteWorkspace(viewerId, workspaceId)).rejects.toBeInstanceOf(AuthorizationError);
+    await expect(deleteWorkspace(userId, workspaceId)).resolves.toMatchObject({ ok: true });
+    await expect(getWorkspacesForUser(userId)).resolves.toEqual([]);
+    await expect(db.workspace.findUnique({ where: { id: workspaceId } })).resolves.toMatchObject({
+      deletedAt: expect.any(Date),
+    });
   });
 });
 

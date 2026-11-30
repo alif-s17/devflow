@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { AuthorizationError } from "@/lib/errors";
 import { requireSession } from "@/lib/session";
 
-import { createWorkspace, renameWorkspace } from "./workspace-service";
+import { createWorkspace, deleteWorkspace, renameWorkspace } from "./workspace-service";
 
 export type WorkspaceActionState = {
   status: "idle" | "success" | "error";
@@ -49,6 +49,24 @@ export async function renameWorkspaceAction(
 
     revalidatePath(`/workspaces/${workspaceId}/settings`);
     return { status: "success", message: "Workspace renamed." };
+  } catch (error) {
+    return { status: "error", message: getErrorMessage(error) };
+  }
+}
+
+export async function deleteWorkspaceAction(
+  workspaceId: string,
+  _previousState: WorkspaceActionState,
+  _formData: FormData,
+): Promise<WorkspaceActionState> {
+  const session = await requireSession();
+  void _previousState;
+  void _formData;
+
+  try {
+    await deleteWorkspace(session.user.id, workspaceId);
+    revalidatePath("/workspaces");
+    return { status: "success", message: "Workspace deleted." };
   } catch (error) {
     return { status: "error", message: getErrorMessage(error) };
   }

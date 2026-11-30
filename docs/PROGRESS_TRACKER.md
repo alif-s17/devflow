@@ -6,7 +6,7 @@
 
 Mark ✅ only when the code is committed and the relevant checks passed.
 
-**Current unit:** U4 · **Next task:** U4.5
+**Current unit:** U4 · **Next task:** U4.6
 
 ## Summary
 
@@ -16,7 +16,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U1 App shell        |      5 |     5 |   ✅   |
 | U2 Database         |      6 |     4 |   🟢   |
 | U3 Auth             |      6 |     3 |   🟢   |
-| U4 Workspaces       |      6 |     4 |   🟢   |
+| U4 Workspaces       |      6 |     5 |   🟢   |
 | U5 Projects & tasks |      8 |     0 |   ⬜   |
 | U6 Kanban           |      6 |     0 |   ⬜   |
 | U7 Dashboard        |      5 |     0 |   ⬜   |
@@ -78,7 +78,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U4.2 | Workspace switcher                                     |   ✅   | Added membership-scoped workspace list and accessible app-shell switcher |
 | U4.3 | Invitation link create and accept                      |   ✅   | Added hashed, expiring invitation links  |
 | U4.4 | Member list and role changes                           |   ✅   | Added workspace-scoped member list and protected non-owner role changes |
-| U4.5 | Member removal, ownership transfer, workspace deletion |   ⬜   | Soft delete (D9)                         |
+| U4.5 | Member removal, ownership transfer, workspace deletion |   ✅   | Transactional member controls; workspace soft delete (D9) |
 | U4.6 | Invitation and role edge-case tests                    |   ⬜   |                                          |
 
 ## U5 — Projects and tasks
@@ -196,3 +196,4 @@ None recorded.
 | 2026-11-30 | U4.2     | Added membership-scoped workspace summaries and an accessible responsive switcher with active-workspace state, keyboard/outside-click close behavior, and create-workspace entry point | `pnpm check` passed; `DATABASE_URL=... pnpm test` passed (23/23); `pnpm build` passed with the existing missing `BETTER_AUTH_SECRET` warnings; `git diff --check` passed | Commit U4.2, then continue with U4.3 |
 | 2026-11-30 | U4.3     | Added hashed, expiring one-time invitation links, role selection, authenticated acceptance route, and invitation integration/validation coverage | `pnpm db:migrate`, `pnpm db:generate`, `pnpm check`, `pnpm test` (29/29), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warnings | Commit U4.3, then continue with U4.4 |
 | 2026-11-30 | U4.4     | Added workspace-scoped member listing, manager-only role controls, validated non-owner role changes, and authorization coverage for Viewer, Owner and cross-workspace denial | `pnpm check`, `DATABASE_URL=... pnpm test` (32/32), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warnings | Commit U4.4, then continue with U4.5 |
+| 2026-11-30 | U4.5     | Added transactional member removal and ownership transfer, owner-only workspace soft deletion, settings controls, and integration coverage for authorization and hidden deleted workspaces | `pnpm db:migrate` (no pending migrations), `pnpm check`, `DATABASE_URL=... pnpm test` (35/35), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warnings | Commit U4.5, then continue with U4.6 |

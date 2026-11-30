@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 
 import { MemberRoleForm } from "@/components/workspaces/member-role-form";
+import { MemberActionsForm } from "@/components/workspaces/member-actions-form";
 import { InvitationForm, RenameWorkspaceForm } from "@/components/workspaces/workspace-form";
+import { WorkspaceDangerZone } from "@/components/workspaces/workspace-danger-zone";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import { requireSession } from "@/lib/session";
 import { requirePermission } from "@/modules/auth/require-permission";
@@ -21,13 +23,18 @@ export default async function SettingsPage({
   if (!workspace) notFound();
 
   const members = await getWorkspaceMembers(session.user.id, workspaceId);
-  let canManageMembers = false;
+  let memberRole: "OWNER" | "ADMIN" | "MEMBER" | "VIEWER" = "VIEWER";
   try {
-    await requirePermission(session.user.id, workspaceId, "member:manage");
-    canManageMembers = true;
+    ({ role: memberRole } = await requirePermission(
+      session.user.id,
+      workspaceId,
+      "workspace:view",
+    ));
   } catch {
-    // The member list is visible to every workspace member; role controls are not.
+    notFound();
   }
+  const canManageMembers = memberRole === "OWNER" || memberRole === "ADMIN";
+  const canTransferOwnership = memberRole === "OWNER";
 
   return (
     <div className="mx-auto max-w-3xl p-4 sm:p-6 lg:p-8">
@@ -77,11 +84,18 @@ export default async function SettingsPage({
                     {getMemberRoleLabel(member.role)}
                   </span>
                 ) : canManageMembers ? (
-                  <MemberRoleForm
-                    workspaceId={workspaceId}
-                    memberId={member.userId}
-                    role={member.role}
-                  />
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <MemberRoleForm
+                      workspaceId={workspaceId}
+                      memberId={member.userId}
+                      role={member.role}
+                    />
+                    <MemberActionsForm
+                      workspaceId={workspaceId}
+                      memberId={member.userId}
+                      canTransfer={canTransferOwnership}
+                    />
+                  </div>
                 ) : (
                   <span className="text-sm text-muted-foreground">
                     {getMemberRoleLabel(member.role)}
@@ -92,6 +106,16 @@ export default async function SettingsPage({
           </div>
         </CardContent>
       </Card>
+      {canTransferOwnership ? (
+        <Card className="mt-6 border-danger/30">
+          <CardHeader>
+            <CardTitle>Danger zone</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <WorkspaceDangerZone workspaceId={workspaceId} />
+          </CardContent>
+        </Card>
+      ) : null}
     </div>
   );
 }

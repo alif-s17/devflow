@@ -70,4 +70,57 @@ export async function changeMemberRole(
   return { ok: true as const, member: updated };
 }
 
+export async function removeMember(userId: string, workspaceId: string, memberId: string) {
+  await requirePermission(userId, workspaceId, "member:manage");
+
+  const member = await db.workspaceMember.findUnique({
+    where: { workspaceId_userId: { workspaceId, userId: memberId } },
+    select: { role: true, workspace: { select: { deletedAt: true } } },
+  });
+
+  if (!member || member.workspace.deletedAt) throw new AuthorizationError();
+  if (member.role === "OWNER") {
+    throw new AuthorizationError("Owners must transfer ownership before they can be removed.");
+  }
+
+  await db.workspaceMember.delete({
+    where: { workspaceId_userId: { workspaceId, userId: memberId } },
+  });
+
+  return { ok: true as const };
+}
+
+export async function transferOwnership(userId: string, workspaceId: string, memberId: string) {
+  await requirePermission(userId, workspaceId, "workspace:transfer");
+
+  if (userId === memberId) {
+    throw new AuthorizationError("Choose another member to receive ownership.");
+  }
+
+  return db.$transaction(async (tx) => {
+    const workspace = await tx.workspace.findFirst({
+      where: { id: workspaceId, deletedAt: null },
+      select: { id: true },
+    });
+    const target = await tx.workspaceMember.findUnique({
+      where: { workspaceId_userId: { workspaceId, userId: memberId } },
+      select: { role: true },
+    });
+
+    if (!workspace || !target || target.role === "OWNER") throw new AuthorizationError();
+
+    await tx.workspaceMember.update({
+      where: { workspaceId_userId: { workspaceId, userId } },
+      data: { role: "ADMIN" },
+    });
+    const updated = await tx.workspaceMember.update({
+      where: { workspaceId_userId: { workspaceId, userId: memberId } },
+      data: { role: "OWNER" },
+      select: { userId: true, role: true },
+    });
+
+    return { ok: true as const, member: updated };
+  });
+}
+
 export type { EditableMemberRole };

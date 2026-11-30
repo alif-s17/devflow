@@ -2,7 +2,12 @@ import { PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { AuthorizationError } from "@/lib/errors";
-import { changeMemberRole, getWorkspaceMembers } from "@/modules/workspaces/member-service";
+import {
+  changeMemberRole,
+  getWorkspaceMembers,
+  removeMember,
+  transferOwnership,
+} from "@/modules/workspaces/member-service";
 
 const db = new PrismaClient();
 const canRunDatabaseTests = Boolean(process.env.DATABASE_URL);
@@ -102,6 +107,36 @@ describe.skipIf(!canRunDatabaseTests)("member service", () => {
     await expect(changeMemberRole(ownerId, workspaceId, memberId, "VIEWER")).resolves.toMatchObject(
       { ok: true },
     );
+  });
+
+  it("transfers ownership and keeps the previous owner as an admin", async () => {
+    await expect(transferOwnership(ownerId, workspaceId, adminId)).resolves.toMatchObject({
+      ok: true,
+      member: { userId: adminId, role: "OWNER" },
+    });
+    await expect(
+      db.workspaceMember.findUnique({
+        where: { workspaceId_userId: { workspaceId, userId: ownerId } },
+      }),
+    ).resolves.toMatchObject({ role: "ADMIN" });
+    await expect(transferOwnership(adminId, workspaceId, ownerId)).resolves.toMatchObject({
+      ok: true,
+    });
+  });
+
+  it("removes non-owners and protects owners and unauthorized users", async () => {
+    await expect(removeMember(viewerId, workspaceId, memberId)).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
+    await expect(removeMember(ownerId, workspaceId, ownerId)).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
+    await expect(removeMember(ownerId, workspaceId, viewerId)).resolves.toMatchObject({ ok: true });
+    await expect(
+      db.workspaceMember.findUnique({
+        where: { workspaceId_userId: { workspaceId, userId: viewerId } },
+      }),
+    ).resolves.toBeNull();
   });
 });
 

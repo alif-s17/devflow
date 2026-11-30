@@ -125,3 +125,20 @@ export async function renameWorkspace(userId: string, workspaceId: string, value
 
   return { ok: true as const, workspace: updated };
 }
+
+export async function deleteWorkspace(userId: string, workspaceId: string) {
+  await requirePermission(userId, workspaceId, "workspace:delete");
+
+  const workspace = await db.workspace.findFirst({
+    where: { id: workspaceId, deletedAt: null },
+    select: { id: true },
+  });
+  if (!workspace) throw new AuthorizationError();
+
+  await db.workspace.update({
+    where: { id: workspaceId },
+    data: { deletedAt: new Date() },
+  });
+
+  return { ok: true as const };
+}
