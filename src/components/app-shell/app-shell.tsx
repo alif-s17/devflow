@@ -243,14 +243,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Icon name="plus" />
               <span className="hidden sm:inline">New</span>
             </button>
-            <button
-              type="button"
+            <Link
+              href="/profile"
               className="flex size-9 items-center justify-center rounded-full bg-surface-raised text-sm font-semibold"
-              aria-label="Open profile menu"
-              title="Profile menu placeholder"
+              aria-label="Open profile"
+              title="Profile"
             >
               A
-            </button>
+            </Link>
             <SignOutButton />
           </div>
         </header>
