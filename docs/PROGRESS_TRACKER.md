@@ -6,7 +6,7 @@
 
 Mark ✅ only when the code is committed and the relevant checks passed.
 
-**Current unit:** U3 · **Next task:** U3.3
+**Current unit:** U3 · **Next task:** U4.1
 
 ## Summary
 
@@ -66,9 +66,9 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U3.1 | Verify and integrate Better Auth + Prisma   |   ✅   | Better Auth 1.7.28, Prisma adapter, auth route, schema and migration applied and smoke-tested |
 | U3.2 | Sign-up, sign-in, sign-out                  |   ✅   | Sign-up, sign-in, session retrieval and sign-out verified against PostgreSQL; error/pending states included |
 | U3.3 | Protected layouts and session helper        |   ✅   | Added server session helper; protected app routes redirect anonymous users to sign-in and auth pages redirect signed-in users to the demo workspace |
-| U3.4 | Role policies and `requirePermission`       |   ⬜   |       |
-| U3.5 | Basic profile page                          |   ⬜   |       |
-| U3.6 | Anonymous, Viewer and cross-workspace tests |   ⬜   |       |
+| U3.4 | Role policies and `requirePermission`       |   ✅   | Implemented typed role policy matrix, workspace-scoped authorization, safe denial error and unit/integration coverage |
+| U3.5 | Basic profile page                          |   ✅   | Added authenticated profile page with validated display-name editing, read-only email details, save feedback and app-shell profile link |
+| U3.6 | Anonymous, Viewer and cross-workspace tests |   ✅   | Added session guard coverage for anonymous/authenticated users and database authorization coverage for Viewer writes and workspace-scoped membership |
 
 ## U4 — Workspaces
 
@@ -189,3 +189,6 @@ None recorded.
 | 2026-11-29 | U3.1/U3.2 | Integrated Better Auth 1.7.28 with the Prisma adapter and generated auth tables/migration; added the Next route handler, sign-up/sign-in pages and app-shell sign-out control | `pnpm db:validate`, `pnpm db:generate`, `pnpm check`, `pnpm test` (3 DB tests skipped without a database), and `pnpm build` passed; auth database execution remains unavailable because PostgreSQL is not running | Commit the scoped U3 changes, then continue with U3.3 |
 | 2026-11-30 | U3.1/U3.2 | Applied the Better Auth migration and verified disposable-account sign-up, sign-in, session retrieval and sign-out against the local PostgreSQL service; removed smoke-test accounts | `docker compose ps` healthy; `pnpm db:migrate` passed with no pending migrations; auth API smoke test returned 200 for all four flows; `pnpm check`, `pnpm test`, `pnpm build`, and `git diff --check` passed (database tests skipped in the check environment) | Commit complete; continue with U3.3 |
 | 2026-11-30 | U3.3     | Added the server session helper and enforced authentication at the app layout; signed-in users are redirected away from sign-in and sign-up | `pnpm check`, `pnpm test` passed (3 database tests skipped without a test `DATABASE_URL`), `pnpm build`, and `git diff --check` passed; build reports the existing missing `BETTER_AUTH_SECRET` warning in this shell | U3.4 |
+| 2026-11-30 | U3.4     | Added the typed OWNER/ADMIN/MEMBER/VIEWER permission matrix, workspace-scoped `requirePermission`, safe authorization error, Vitest alias configuration and authorization coverage; pending commit | `pnpm check` passed; `pnpm test` passed with 5 policy tests and 6 database tests skipped without `DATABASE_URL`; `git diff --check` passed | Commit U3.4, then continue with U3.5 |
+| 2026-11-30 | U3.5     | Added authenticated profile page with server-validated display-name updates, read-only email details, pending/success/error form states and a profile link in the app header | `pnpm check`, `pnpm test` (7 passed, 6 database/authorization integration tests skipped without `DATABASE_URL`), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warning | Commit U3.5; resolve the pending U3.4 commit, then continue with U3.6 |
+| 2026-11-30 | U3.6     | Added anonymous/authenticated session-guard tests and expanded database authorization coverage for same-user workspace scoping, Viewer write denial and cross-workspace denial | `pnpm check`, `pnpm test` (18/18 against the healthy local PostgreSQL service), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warning in this shell | Commit the scoped U3 changes, then continue with U4.1 |
