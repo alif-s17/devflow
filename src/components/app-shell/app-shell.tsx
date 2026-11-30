@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
+import { SignOutButton } from "@/components/auth/sign-out-button";
+
 type IconName =
   "board" | "chevron" | "grid" | "list" | "menu" | "plus" | "search" | "settings" | "tasks" | "x";
 
@@ -249,6 +251,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               A
             </button>
+            <SignOutButton />
           </div>
         </header>
         <main className="min-w-0 flex-1">{children}</main>

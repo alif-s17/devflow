@@ -1,12 +1,12 @@
 # DevFlow — Progress Tracker
 
-> Last updated: 2026-11-26
+> Last updated: 2026-11-30
 
 **Status:** ⬜ Not started · 🟡 Working · 🔴 Incomplete (blocked, failing or partly done) · ✅ Completed
 
 Mark ✅ only when the code is committed and the relevant checks passed.
 
-**Current unit:** U2 · **Next task:** U2.6
+**Current unit:** U3 · **Next task:** U3.3
 
 ## Summary
 
@@ -15,7 +15,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U0 Setup            |      7 |     7 |   ✅   |
 | U1 App shell        |      5 |     5 |   ✅   |
 | U2 Database         |      6 |     4 |   🟢   |
-| U3 Auth             |      6 |     0 |   ⬜   |
+| U3 Auth             |      6 |     2 |   🟢   |
 | U4 Workspaces       |      6 |     0 |   ⬜   |
 | U5 Projects & tasks |      8 |     0 |   ⬜   |
 | U6 Kanban           |      6 |     0 |   ⬜   |
@@ -63,8 +63,8 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 
 | ID   | Task                                        | Status | Notes |
 | ---- | ------------------------------------------- | :----: | ----- |
-| U3.1 | Verify and integrate Better Auth + Prisma   |   ⬜   |       |
-| U3.2 | Sign-up, sign-in, sign-out                  |   ⬜   |       |
+| U3.1 | Verify and integrate Better Auth + Prisma   |   ✅   | Better Auth 1.7.28, Prisma adapter, auth route, schema and migration applied and smoke-tested |
+| U3.2 | Sign-up, sign-in, sign-out                  |   ✅   | Sign-up, sign-in, session retrieval and sign-out verified against PostgreSQL; error/pending states included |
 | U3.3 | Protected layouts and session helper        |   ⬜   |       |
 | U3.4 | Role policies and `requirePermission`       |   ⬜   |       |
 | U3.5 | Basic profile page                          |   ⬜   |       |
@@ -186,3 +186,5 @@ None recorded.
 | 2026-11-29 | U2.5     | Added PostgreSQL migration lock, idempotent development seed for a demo user/workspace/project/tasks, guarded production execution, and documented `db:migrate`/`db:seed` commands | `pnpm db:validate`, `pnpm db:generate`, `node --check prisma/seed.mjs`, `pnpm check`, production guard passed; seed blocked by unavailable PostgreSQL (`P1001`), migration diff requires an unavailable shadow database | U2.6 |
 | 2026-11-29 | U2.6     | Added Vitest database integration tests for workspace scoping, defaults, task hierarchy, and uniqueness; added `docs/DATABASE_DESIGN.md` and README test guidance | `pnpm test` passed with 3 tests skipped because `DATABASE_URL` is not configured; `pnpm check` passed; `pnpm db:generate` passed; `pnpm db:validate` passed with the documented local URL; PostgreSQL integration execution remains unavailable (`P1001`) | Start PostgreSQL test DB, run `pnpm db:migrate`, then rerun `pnpm test` and complete U2.6 |
 | 2026-11-29 | U2.6     | Retried against the running PostgreSQL Compose service; applied all committed migrations and verified workspace scoping, defaults/subtasks, and uniqueness constraints | `docker compose ps` healthy; `pnpm db:migrate` passed; `pnpm test` passed with 3/3 tests | U3.3 |
+| 2026-11-29 | U3.1/U3.2 | Integrated Better Auth 1.7.28 with the Prisma adapter and generated auth tables/migration; added the Next route handler, sign-up/sign-in pages and app-shell sign-out control | `pnpm db:validate`, `pnpm db:generate`, `pnpm check`, `pnpm test` (3 DB tests skipped without a database), and `pnpm build` passed; auth database execution remains unavailable because PostgreSQL is not running | Commit the scoped U3 changes, then continue with U3.3 |
+| 2026-11-30 | U3.1/U3.2 | Applied the Better Auth migration and verified disposable-account sign-up, sign-in, session retrieval and sign-out against the local PostgreSQL service; removed smoke-test accounts | `docker compose ps` healthy; `pnpm db:migrate` passed with no pending migrations; auth API smoke test returned 200 for all four flows; `pnpm check`, `pnpm test`, `pnpm build`, and `git diff --check` passed (database tests skipped in the check environment) | Commit complete; continue with U3.3 |
