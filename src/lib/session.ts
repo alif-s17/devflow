@@ -19,6 +19,6 @@ export async function requireSession() {
 
 export async function redirectAuthenticatedUser() {
   if (await getSession()) {
-    redirect("/workspaces/demo/overview");
+    redirect("/workspaces");
   }
 }

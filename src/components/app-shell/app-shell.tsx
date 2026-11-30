@@ -10,12 +10,12 @@ type IconName =
   "board" | "chevron" | "grid" | "list" | "menu" | "plus" | "search" | "settings" | "tasks" | "x";
 
 const navigation = [
-  { href: "/workspaces/demo/overview", label: "Overview", icon: "grid" as const },
-  { href: "/workspaces/demo/projects", label: "Projects", icon: "board" as const },
-  { href: "/workspaces/demo/my-tasks", label: "My tasks", icon: "tasks" as const },
-  { href: "/workspaces/demo/board", label: "Board", icon: "board" as const },
-  { href: "/workspaces/demo/list", label: "List", icon: "list" as const },
-  { href: "/workspaces/demo/settings", label: "Settings", icon: "settings" as const },
+  { path: "overview", label: "Overview", icon: "grid" as const },
+  { path: "projects", label: "Projects", icon: "board" as const },
+  { path: "my-tasks", label: "My tasks", icon: "tasks" as const },
+  { path: "board", label: "Board", icon: "board" as const },
+  { path: "list", label: "List", icon: "list" as const },
+  { path: "settings", label: "Settings", icon: "settings" as const },
 ];
 
 function Icon({ name }: { name: IconName }) {
@@ -106,7 +106,15 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
-function Sidebar({ onClose, currentPath }: { onClose?: () => void; currentPath: string }) {
+function Sidebar({
+  onClose,
+  currentPath,
+  workspacePath,
+}: {
+  onClose?: () => void;
+  currentPath: string;
+  workspacePath: string;
+}) {
   return (
     <aside
       className="group flex h-full w-60 shrink-0 flex-col border-r bg-surface md:w-[72px] lg:w-60"
@@ -149,11 +157,12 @@ function Sidebar({ onClose, currentPath }: { onClose?: () => void; currentPath: 
           Workspace
         </p>
         {navigation.map((item) => {
-          const isActive = currentPath === item.href;
+          const href = `${workspacePath}/${item.path}`;
+          const isActive = currentPath === href;
           return (
             <Link
-              key={item.href}
-              href={item.href}
+              key={href}
+              href={href}
               onClick={onClose}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors md:justify-center md:px-0 lg:justify-start lg:px-3 ${isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-surface-raised hover:text-foreground"}`}
               aria-current={isActive ? "page" : undefined}
@@ -176,6 +185,8 @@ function Sidebar({ onClose, currentPath }: { onClose?: () => void; currentPath: 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
+  const workspaceId = pathname.match(/^\/workspaces\/([^/]+)/)?.[1] ?? "demo";
+  const workspacePath = `/workspaces/${workspaceId}`;
 
   useEffect(() => {
     if (!isSidebarOpen) return;
@@ -191,7 +202,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-1 bg-background">
       <div className="hidden md:block">
-        <Sidebar currentPath={pathname} />
+        <Sidebar currentPath={pathname} workspacePath={workspacePath} />
       </div>
       {isSidebarOpen ? (
         <div
@@ -206,7 +217,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-modal="true"
         aria-label="Workspace navigation"
       >
-        <Sidebar onClose={() => setIsSidebarOpen(false)} currentPath={pathname} />
+        <Sidebar
+          onClose={() => setIsSidebarOpen(false)}
+          currentPath={pathname}
+          workspacePath={workspacePath}
+        />
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 shrink-0 items-center justify-between border-b bg-surface px-4 sm:px-6">

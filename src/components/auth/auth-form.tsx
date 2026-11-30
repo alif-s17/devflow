@@ -54,7 +54,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         return;
       }
 
-      router.push("/workspaces/demo/overview");
+      router.push("/workspaces");
     } catch (caughtError) {
       setError(getErrorMessage(caughtError));
     } finally {

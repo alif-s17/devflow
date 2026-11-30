@@ -39,7 +39,7 @@ describe("session guards", () => {
   it("redirects authenticated users away from public auth routes", async () => {
     getSession.mockResolvedValue({ user: { id: "user-1" } });
 
-    await expect(redirectAuthenticatedUser()).rejects.toThrow("REDIRECT:/workspaces/demo/overview");
+    await expect(redirectAuthenticatedUser()).rejects.toThrow("REDIRECT:/workspaces");
   });
 
   it("leaves anonymous users on public auth routes", async () => {
