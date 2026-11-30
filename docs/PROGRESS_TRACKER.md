@@ -6,7 +6,7 @@
 
 Mark ✅ only when the code is committed and the relevant checks passed.
 
-**Current unit:** U4 · **Next task:** U4.6
+**Current unit:** U5 · **Next task:** U5.1
 
 ## Summary
 
@@ -16,7 +16,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U1 App shell        |      5 |     5 |   ✅   |
 | U2 Database         |      6 |     4 |   🟢   |
 | U3 Auth             |      6 |     3 |   🟢   |
-| U4 Workspaces       |      6 |     5 |   🟢   |
+| U4 Workspaces       |      6 |     6 |   ✅   |
 | U5 Projects & tasks |      8 |     0 |   ⬜   |
 | U6 Kanban           |      6 |     0 |   ⬜   |
 | U7 Dashboard        |      5 |     0 |   ⬜   |
@@ -79,7 +79,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U4.3 | Invitation link create and accept                      |   ✅   | Added hashed, expiring invitation links  |
 | U4.4 | Member list and role changes                           |   ✅   | Added workspace-scoped member list and protected non-owner role changes |
 | U4.5 | Member removal, ownership transfer, workspace deletion |   ✅   | Transactional member controls; workspace soft delete (D9) |
-| U4.6 | Invitation and role edge-case tests                    |   ⬜   |                                          |
+| U4.6 | Invitation and role edge-case tests                    |   ✅   | Added invalid-input, duplicate, deleted-workspace, owner-protection and transfer edge-case coverage |
 
 ## U5 — Projects and tasks
 
@@ -197,3 +197,4 @@ None recorded.
 | 2026-11-30 | U4.3     | Added hashed, expiring one-time invitation links, role selection, authenticated acceptance route, and invitation integration/validation coverage | `pnpm db:migrate`, `pnpm db:generate`, `pnpm check`, `pnpm test` (29/29), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warnings | Commit U4.3, then continue with U4.4 |
 | 2026-11-30 | U4.4     | Added workspace-scoped member listing, manager-only role controls, validated non-owner role changes, and authorization coverage for Viewer, Owner and cross-workspace denial | `pnpm check`, `DATABASE_URL=... pnpm test` (32/32), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warnings | Commit U4.4, then continue with U4.5 |
 | 2026-11-30 | U4.5     | Added transactional member removal and ownership transfer, owner-only workspace soft deletion, settings controls, and integration coverage for authorization and hidden deleted workspaces | `pnpm db:migrate` (no pending migrations), `pnpm check`, `DATABASE_URL=... pnpm test` (35/35), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warnings | Commit U4.5, then continue with U4.6 |
+| 2026-11-30 | U4.6     | Added invitation validation, duplicate acceptance, deleted-workspace, owner-protection and ownership-transfer edge-case integration tests | focused U4.6 tests (13/13), `pnpm check`, `DATABASE_URL=... pnpm test` (39/39), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warnings | U5.1 |

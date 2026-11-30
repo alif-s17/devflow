@@ -72,6 +72,17 @@ describe.skipIf(!canRunDatabaseTests)("invitation service", () => {
     );
   });
 
+  it("rejects invalid invitation roles and tokens", async () => {
+    await expect(createInvitation(ownerId, workspaceId, "OWNER")).resolves.toEqual({
+      ok: false,
+      message: "Choose a valid invitation role.",
+    });
+    await expect(acceptInvitation(inviteeId, "not-a-token")).resolves.toEqual({
+      ok: false,
+      message: "This invitation link is invalid.",
+    });
+  });
+
   it("accepts an invitation once and creates the scoped membership", async () => {
     const created = await createInvitation(ownerId, workspaceId, "VIEWER");
     expect(created.ok).toBe(true);
@@ -105,6 +116,57 @@ describe.skipIf(!canRunDatabaseTests)("invitation service", () => {
       ok: false,
       message: "This invitation is expired or no longer available.",
     });
+  });
+
+  it("rejects acceptance by an existing member", async () => {
+    const created = await createInvitation(ownerId, workspaceId, "MEMBER");
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const token = created.invitationPath.split("/").at(-1);
+    await expect(acceptInvitation(inviteeId, token)).resolves.toEqual({
+      ok: false,
+      message: "You already belong to this workspace.",
+    });
+    await expect(
+      db.invitation.findUnique({
+        where: {
+          tokenHash: createHash("sha256")
+            .update(token ?? "")
+            .digest("hex"),
+        },
+      }),
+    ).resolves.toMatchObject({ usedAt: null });
+  });
+
+  it("rejects invitations for a deleted workspace", async () => {
+    const deletedWorkspaceId = "u43-deleted-workspace";
+    await db.workspace.create({
+      data: {
+        id: deletedWorkspaceId,
+        name: "U4.3 Deleted Workspace",
+        slug: "u43-deleted-workspace",
+        memberships: { create: { userId: ownerId, role: "OWNER" } },
+      },
+    });
+
+    const created = await createInvitation(ownerId, deletedWorkspaceId, "MEMBER");
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const token = created.invitationPath.split("/").at(-1);
+    await db.workspace.update({
+      where: { id: deletedWorkspaceId },
+      data: { deletedAt: new Date() },
+    });
+
+    await expect(acceptInvitation(inviteeId, token)).resolves.toEqual({
+      ok: false,
+      message: "This invitation is expired or no longer available.",
+    });
+
+    await db.workspaceMember.deleteMany({ where: { workspaceId: deletedWorkspaceId } });
+    await db.workspace.delete({ where: { id: deletedWorkspaceId } });
   });
 });
 

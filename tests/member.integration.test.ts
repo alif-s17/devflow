@@ -109,7 +109,23 @@ describe.skipIf(!canRunDatabaseTests)("member service", () => {
     );
   });
 
+  it("does not let admins change or remove an owner", async () => {
+    await expect(changeMemberRole(adminId, workspaceId, ownerId, "MEMBER")).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
+    await expect(removeMember(adminId, workspaceId, ownerId)).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
+  });
+
   it("transfers ownership and keeps the previous owner as an admin", async () => {
+    await expect(transferOwnership(ownerId, workspaceId, ownerId)).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
+    await expect(transferOwnership(ownerId, workspaceId, otherOwnerId)).rejects.toBeInstanceOf(
+      AuthorizationError,
+    );
+
     await expect(transferOwnership(ownerId, workspaceId, adminId)).resolves.toMatchObject({
       ok: true,
       member: { userId: adminId, role: "OWNER" },
