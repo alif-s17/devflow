@@ -85,7 +85,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 
 | ID   | Task                                      | Status | Notes                                    |
 | ---- | ----------------------------------------- | :----: | ---------------------------------------- |
-| U5.1 | Project create, edit, archive             |   ⬜   |                                          |
+| U5.1 | Project create, edit, archive             |   ✅   | Project create, edit, archive implemented with server actions, forms, and permission checks |
 | U5.2 | Project list and overview                 |   ⬜   |                                          |
 | U5.3 | Task create, edit, delete                 |   ⬜   | Adds Activity model; record from here on |
 | U5.4 | Status, priority, due date, assignee      |   ⬜   |                                          |
