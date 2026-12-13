@@ -85,8 +85,14 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 
 | ID   | Task                                      | Status | Notes                                    |
 | ---- | ----------------------------------------- | :----: | ---------------------------------------- |
-| U5.1 | Project create, edit, archive             |   ✅   | Project create, edit, archive implemented with server actions, forms, and permission checks |
-| U5.2 | Project list and overview                 |   ⬜   |                                          |
+| U5.1 | Project create, edit, archive             |   ✅   | Project create, edit, archive implemented with server actions, forms, and permission checks. Project list and overview included in ProjectsPage. |
+| U5.2 | Project list and overview                 |   ✅   | Project list and overview implemented in ProjectsPage with grid layout and ProjectCard components. |
+| U5.3 | Task create, edit, delete                 |   ⬜   | Adds Activity model; record from here on |
+| U5.4 | Status, priority, due date, assignee      |   ⬜   |                                           |
+| U5.5 | Labels and one-level subtasks             |   ⬜   | Adds Label and TaskLabel models          |
+| U5.6 | Task drawer                               |   ⬜   |                                          |
+| U5.7 | Search, filters, pagination               |   ⬜   |                                          |
+| U5.8 | Validation, permission and UI state tests |   ⬜   |                                          |
 | U5.3 | Task create, edit, delete                 |   ⬜   | Adds Activity model; record from here on |
 | U5.4 | Status, priority, due date, assignee      |   ⬜   |                                          |
 | U5.5 | Labels and one-level subtasks             |   ⬜   | Adds Label and TaskLabel models          |
