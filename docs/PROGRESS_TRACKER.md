@@ -6,7 +6,7 @@
 6	
 7	Mark ✅ only when the code is committed and the relevant checks passed.
 8	
-9	**Current unit:** U6 · **Next task:** U6.6
+9	**Current unit:** U7 · **Next task:** U7.1
 10	
 11	## Summary
 12	
@@ -18,13 +18,13 @@
 18	| U3 Auth             |      6 |     3 |   🟢   |
 19	| U4 Workspaces       |      6 |     6 |   ✅   |
 20	| U5 Projects & tasks |      8 |     8 |   ✅   |
-21	| U6 Kanban           |      6 |     2 |   🟢   |
+21	| U6 Kanban           |      6 |     6 |   ✅   |
 22	| U7 Dashboard        |      5 |     0 |   ⬜   |
 23	| U8 AI foundation    |      7 |     0 |   ⬜   |
 24	| U9 Real provider    |      4 |     0 |   ⬜   |
 25	| U10 Polish          |      3 |     0 |   ⬜   |
 26	| U11 Release         |      7 |     0 |   ⬜   |
-27	| **Total**           | **70** | **17** |        |
+27	| **Total**           | **70** | **21** |        |
 28	
 29	## U0 — Setup
 30	
@@ -103,4 +103,4 @@
 103	| U6.3 | Persist status and order; rollback on failure |   ✅   | Committed as 482cb2b after pnpm check passed |
 104	| U6.4 | Comments                                      |   ✅   | Adds Comment model; committed as 0617ab5 after pnpm check passed |
 105	| U6.5 | Activity history                              |   ✅   | Activity history section in task drawer; committed as 23493af after pnpm check passed |
-106	| U6.6 | Board and comment tests                       |   ⬜   |                                           |
+106	| U6.6 | Board and comment tests                       |   ✅   | Test file: tests/task-board-comment.test.ts; covers drag/drop status/position persistence and comment creation auth/validation; committed as b194e12 after pnpm check passed |
