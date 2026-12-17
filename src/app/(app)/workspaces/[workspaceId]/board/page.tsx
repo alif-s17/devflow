@@ -28,14 +28,21 @@ export default function BoardPage() {
   const workspaceId = pathname.split("/").at(3) ?? "";
 
   const [filters, setFilters] = React.useState<BoardFilters>({});
-  const [tasks, setTasks] = React.useState<TaskSummary[]>([]);
+  const [, setTasks] = React.useState<TaskSummary[]>([]);
   const [total, setTotal] = React.useState<number>(0);
 
   React.useEffect(() => {
     if (!workspaceId) return;
     async function loadTasks() {
       const result = await getTasksAction(workspaceId, "", filters);
-      if (result.tasks) setTasks(result.tasks);
+      if (result.tasks) {
+        setTasks(
+          result.tasks.map((task) => ({
+            ...task,
+            label: task.label ?? "FEATURE",
+          })),
+        );
+      }
       if (result.total !== undefined) setTotal(result.total);
     }
     loadTasks();
@@ -124,6 +131,7 @@ export default function BoardPage() {
           value={filters.search ?? ""}
           onChange={(e) => handleFilterChange({ search: e.target.value })}
         />
+        <p className="text-xs text-muted-foreground mt-2">{total} tasks found</p>
       </div>
     </PlaceholderPage>
   );

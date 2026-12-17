@@ -2,7 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSession } from "@/lib/session";
-import { createTask, updateTask, deleteTask, getTasksForProject } from "./task-service";
+import {
+  createTask,
+  updateTask,
+  deleteTask,
+  getTasksForProject,
+  getTaskById,
+} from "./task-service";
 
 export type TaskActionState = {
   status: "idle" | "success" | "error";
@@ -137,6 +143,16 @@ export async function deleteTaskAction(
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to delete task.";
     return { status: "error", message };
+  }
+}
+
+export async function getTaskAction(workspaceId: string, taskId: string) {
+  try {
+    const session = await requireSession();
+    const task = await getTaskById(session.user.id, workspaceId, taskId);
+    return { task };
+  } catch {
+    return { task: null };
   }
 }
 

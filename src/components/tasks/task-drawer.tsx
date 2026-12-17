@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { Dialog } from "@/components/ui/dialog";
-import { requireSession } from "@/lib/session";
 import { getTaskAction } from "@/modules/tasks/task-actions";
 import { Button } from "@/components/ui/button";
 import { TaskForm } from "./task-form";
@@ -29,10 +28,11 @@ export function TaskDrawer({
 
   useEffect(() => {
     async function loadTask() {
+      if (!open || !taskId) return;
       setLoading(true);
       try {
-        const result = await getTaskAction(workspaceId, taskId!);
-        if (result.task) setTask(result.task);
+        const result = await getTaskAction(workspaceId, taskId);
+        if (result.task) setTask({ ...result.task, label: result.task.label ?? "FEATURE" });
       } catch {
         // Handle error
       } finally {
@@ -51,10 +51,10 @@ export function TaskDrawer({
           <div className="flex justify-between items-center">
             <div>
               <span className="text-xs uppercase font-semibold px-2 py-1 bg-secondary rounded">
-                {task.status}
+                {task.status ?? "BACKLOG"}
               </span>
               <span className="ml-2 text-xs uppercase font-semibold px-2 py-1 bg-secondary rounded">
-                {task.priority}
+                {task.priority ?? "LOW"}
               </span>
             </div>
             <Button variant="secondary" onClick={() => setIsEditing(!isEditing)}>
@@ -69,10 +69,10 @@ export function TaskDrawer({
               mode="edit"
               initialValues={{
                 title: task.title,
-                description: task.description,
-                status: task.status,
-                priority: task.priority,
-                label: task.label,
+                description: task.description ?? "",
+                status: task.status ?? "BACKLOG",
+                priority: task.priority ?? "LOW",
+                label: task.label ?? "FEATURE",
                 assigneeId: task.assigneeId,
                 dueDate: task.dueDate ? new Date(task.dueDate).toISOString().split("T")[0] : "",
                 taskId: task.id,
@@ -108,7 +108,7 @@ export function TaskDrawer({
                 <div className="border-t pt-4">
                   <h4 className="font-semibold text-muted-foreground mb-2">Subtasks</h4>
                   <ul className="space-y-1">
-                    {task.subtasks.map((sub: any) => (
+                    {task.subtasks.map((sub: { id: string; title: string; status: string }) => (
                       <li
                         key={sub.id}
                         className="text-xs flex items-center justify-between p-2 bg-secondary/50 rounded"

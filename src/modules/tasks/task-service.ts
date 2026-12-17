@@ -18,6 +18,8 @@ export type TaskSummary = {
   updatedAt: Date;
   assignee?: { id: string; name: string; email: string; image?: string | null } | null;
   createdBy?: { id: string; name: string; email: string };
+  label?: "FEATURE" | "BUG" | "CHORE" | "DOCS";
+  subtasks?: { id: string; title: string; status: string }[] | null;
 };
 
 export async function createTask(
@@ -180,10 +182,7 @@ export async function getTasksForProject(
     ...(filters?.label && { label: filters.label }),
     ...(filters?.assigneeId && { assigneeId: filters.assigneeId }),
     ...(filters?.search && {
-      OR: [
-        { title: { contains: filters.search } },
-        { description: { contains: filters.search } },
-      ] as { contains: string; mode: string }[],
+      OR: [{ title: { contains: filters.search } }, { description: { contains: filters.search } }],
     }),
   };
 
