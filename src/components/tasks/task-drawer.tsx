@@ -2,7 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { Dialog } from "@/components/ui/dialog";
-import { getTaskAction } from "@/modules/tasks/task-actions";
+import {
+  getTaskAction,
+  createCommentAction,
+  getCommentsAction,
+} from "@/modules/tasks/task-actions";
 import { Button } from "@/components/ui/button";
 import { TaskForm } from "./task-form";
 import type { TaskSummary } from "@/modules/tasks/task-service";
@@ -23,8 +27,14 @@ export function TaskDrawer({
   onUpdate?: () => void;
 }) {
   const [task, setTask] = useState<TaskSummary | null>(null);
+  const [comments, setComments] = useState<
+    { id: string; content: string; createdAt: string; user: { name: string | null } }[]
+  >([]);
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [commentContent, setCommentContent] = useState("");
+  const [commentError, setCommentError] = useState("");
+  const [commentLoading, setCommentLoading] = useState(false);
 
   useEffect(() => {
     async function loadTask() {
@@ -33,6 +43,15 @@ export function TaskDrawer({
       try {
         const result = await getTaskAction(workspaceId, taskId);
         if (result.task) setTask({ ...result.task, label: result.task.label ?? "FEATURE" });
+        const commentsResult = await getCommentsAction(workspaceId, taskId);
+        setComments(
+          (commentsResult.comments ?? []).map((c) => ({
+            id: c.id,
+            content: c.content,
+            createdAt: c.createdAt.toISOString(),
+            user: { name: c.user.name },
+          })),
+        );
       } catch {
         // Handle error
       } finally {
@@ -41,6 +60,44 @@ export function TaskDrawer({
     }
     loadTask();
   }, [open, taskId, workspaceId]);
+
+  const handleCommentSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setCommentError("");
+    if (!commentContent.trim()) {
+      setCommentError("Comment content is required.");
+      return;
+    }
+    setCommentLoading(true);
+    try {
+      const result = await createCommentAction(
+        workspaceId,
+        taskId!,
+        {
+          status: "idle",
+        },
+        new FormData(event.currentTarget as HTMLFormElement),
+      );
+      if (result.status === "success") {
+        setCommentContent("");
+        const commentsResult = await getCommentsAction(workspaceId, taskId!);
+        setComments(
+          (commentsResult.comments ?? []).map((c) => ({
+            id: c.id,
+            content: c.content,
+            createdAt: c.createdAt.toISOString(),
+            user: { name: c.user.name },
+          })),
+        );
+      } else {
+        setCommentError(result.message || "Failed to add comment.");
+      }
+    } catch {
+      setCommentError("Failed to add comment.");
+    } finally {
+      setCommentLoading(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={task ? task.title : "Task Details"}>
@@ -120,6 +177,67 @@ export function TaskDrawer({
                   </ul>
                 </div>
               )}
+
+              <div className="border-t pt-4">
+                <div className="flex items-baseline gap-2">
+                  <h4 className="font-semibold text-muted-foreground">Comments</h4>
+                  {comments.length > 0 && (
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {comments.length}
+                    </span>
+                  )}
+                </div>
+                {comments.length > 0 ? (
+                  <ul className="space-y-3 mt-2">
+                    {comments.map((c) => (
+                      <li key={c.id} className="text-sm">
+                        <p className="font-medium text-xs text-muted-foreground">
+                          {c.user?.name ?? "Unknown user"}
+                        </p>
+                        <p className="mt-1">{c.content}</p>
+                        <p className="mt-1 text-[10px] text-muted-foreground">
+                          {new Date(c.createdAt).toLocaleString()}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-xs text-muted-foreground">No comments yet.</p>
+                )}
+                <form onSubmit={handleCommentSubmit} className="mt-4 flex flex-col gap-2" action="">
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="comment-content"
+                      className="text-xs font-medium text-muted-foreground"
+                    >
+                      Add a comment
+                    </label>
+                    <textarea
+                      id="comment-content"
+                      name="content"
+                      value={commentContent}
+                      onChange={(e) => setCommentContent(e.target.value)}
+                      placeholder="Write a comment..."
+                      className="min-h-[80px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                      disabled={commentLoading}
+                      aria-invalid={commentError ? true : undefined}
+                      aria-describedby={commentError ? "comment-error" : undefined}
+                    />
+                    {commentError && (
+                      <p id="comment-error" className="text-xs text-danger">
+                        {commentError}
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    type="submit"
+                    disabled={commentLoading || !commentContent.trim()}
+                    className="w-fit"
+                  >
+                    {commentLoading ? "Posting..." : "Post"}
+                  </Button>
+                </form>
+              </div>
             </div>
           )}
         </div>

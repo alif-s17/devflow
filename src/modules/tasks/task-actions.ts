@@ -9,6 +9,8 @@ import {
   getTasksForProject,
   getTasksForWorkspace,
   getTaskById,
+  createComment,
+  getCommentsForTask,
 } from "./task-service";
 
 export type TaskActionState = {
@@ -177,6 +179,44 @@ export async function getTaskAction(workspaceId: string, taskId: string) {
     return { task };
   } catch {
     return { task: null };
+  }
+}
+
+export async function createCommentAction(
+  workspaceId: string,
+  taskId: string,
+  _previousState: { status: "idle" | "success" | "error"; message?: string },
+  formData: FormData,
+) {
+  void _previousState;
+  const session = await requireSession();
+
+  const content = formData.get("content") as string;
+
+  if (!content || !content.trim()) {
+    return { status: "error", message: "Comment content is required." };
+  }
+
+  try {
+    const result = await createComment(session.user.id, workspaceId, taskId, content);
+
+    if (!result.ok) return { status: "error", message: "Failed to create comment." };
+
+    revalidatePath(`/workspaces/${workspaceId}/board`);
+    return { status: "success", message: "Comment added." };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to create comment.";
+    return { status: "error", message };
+  }
+}
+
+export async function getCommentsAction(workspaceId: string, taskId: string) {
+  try {
+    const session = await requireSession();
+    const comments = await getCommentsForTask(session.user.id, workspaceId, taskId);
+    return { comments };
+  } catch {
+    return { comments: [], error: "Failed to load comments." };
   }
 }
 

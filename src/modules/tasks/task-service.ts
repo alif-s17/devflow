@@ -272,3 +272,66 @@ export async function getTaskById(userId: string, workspaceId: string, taskId: s
 
   return task;
 }
+
+export async function createComment(
+  userId: string,
+  workspaceId: string,
+  taskId: string,
+  content: string,
+) {
+  await requirePermission(userId, workspaceId, "comment:create");
+
+  const task = await db.task.findFirst({
+    where: { id: taskId, project: { workspaceId } },
+    select: { id: true, projectId: true },
+  });
+  if (!task) throw new Error("Task not found");
+
+  if (!content || !content.trim()) throw new Error("Comment content is required.");
+
+  const comment = await db.comment.create({
+    data: {
+      taskId,
+      workspaceId,
+      userId,
+      content: content.trim(),
+    },
+    include: {
+      user: { select: { id: true, name: true, email: true } },
+    },
+  });
+
+  // Log activity
+  await db.activity.create({
+    data: {
+      workspaceId,
+      projectId: task.projectId,
+      taskId,
+      userId,
+      type: "COMMENT_CREATED",
+      metadata: { content: comment.content },
+    },
+  });
+
+  return { ok: true as const, comment };
+}
+
+export async function getCommentsForTask(userId: string, workspaceId: string, taskId: string) {
+  await requirePermission(userId, workspaceId, "workspace:view");
+
+  const task = await db.task.findFirst({
+    where: { id: taskId, project: { workspaceId } },
+    select: { id: true },
+  });
+  if (!task) throw new Error("Task not found");
+
+  const comments = await db.comment.findMany({
+    where: { taskId, workspaceId },
+    orderBy: { createdAt: "asc" },
+    include: {
+      user: { select: { id: true, name: true, email: true } },
+    },
+  });
+
+  return comments;
+}
