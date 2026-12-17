@@ -1,12 +1,12 @@
 1	# DevFlow — Progress Tracker
 2	
-3	> Last updated: 2026-12-13
+3	> Last updated: 2026-12-17
 4	
 5	**Status:** ⬜ Not started · 🟡 Working · 🔴 Incomplete (blocked, failing or partly done) · ✅ Completed
 6	
 7	Mark ✅ only when the code is committed and the relevant checks passed.
 8	
-9	**Current unit:** U5 · **Next task:** U5.1
+9	**Current unit:** U6 · **Next task:** U6.2
 10	
 11	## Summary
 12	
@@ -18,7 +18,7 @@
 18	| U3 Auth             |      6 |     3 |   🟢   |
 19	| U4 Workspaces       |      6 |     6 |   ✅   |
 20	| U5 Projects & tasks |      8 |     8 |   ✅   |
-21	| U6 Kanban           |      6 |     0 |   ⬜   |
+21	| U6 Kanban           |      6 |     1 |   🟢   |
 22	| U7 Dashboard        |      5 |     0 |   ⬜   |
 23	| U8 AI foundation    |      7 |     0 |   ⬜   |
 24	| U9 Real provider    |      4 |     0 |   ⬜   |
@@ -98,7 +98,7 @@
 98	
 99	| ID   | Task                                          | Status | Notes                                     |
 100	| ---- | --------------------------------------------- | :----: | ----------------------------------------- |
-101	| U6.1 | Board columns and task cards                  |   ⬜   |                                           |
+101	| U6.1 | Board columns and task cards                  |   ✅   | Five Kanban columns with status/priority filters and search; cards show status and priority tags; workspace-wide query via new getTasksForWorkspace (fixes empty-projectId load bug in board and list pages); committed as d36e508 after pnpm check passed |
 102	| U6.2 | dnd-kit drag with keyboard alternative        |   ⬜   |                                           |
 103	| U6.3 | Persist status and order; rollback on failure |   ⬜   |                                           |
 104	| U6.4 | Comments                                      |   ⬜   | Adds Comment model                        |
