@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { getTasksAction } from "@/modules/tasks/task-actions";
+import { getTasksWorkspaceAction } from "@/modules/tasks/task-actions";
 import type { TaskSummary } from "@/modules/tasks/task-service";
 
 interface ListFilters {
@@ -35,7 +35,7 @@ export default function ListPage() {
   React.useEffect(() => {
     if (!workspaceId) return;
     async function loadTasks() {
-      const result = await getTasksAction(workspaceId, "", filters);
+      const result = await getTasksWorkspaceAction(workspaceId, filters);
       if (result.tasks) {
         setTasks(
           result.tasks.map((task) => ({

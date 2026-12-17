@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { PlaceholderPage } from "@/components/app-shell/placeholder-page";
 import {
@@ -11,8 +11,26 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { getTasksAction } from "@/modules/tasks/task-actions";
+import { getTasksWorkspaceAction } from "@/modules/tasks/task-actions";
 import type { TaskSummary } from "@/modules/tasks/task-service";
+import { TaskCard } from "@/components/tasks/task-card";
+import {
+  DndContext,
+  DragEndEvent,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  closestCenter,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+  useSortable,
+  sortableKeyboardCoordinates,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 
 interface BoardFilters {
   status?: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
@@ -23,18 +41,78 @@ interface BoardFilters {
   page?: number;
 }
 
+interface SortableTaskCardProps {
+  task: TaskSummary & { label: string };
+}
+
+function SortableTaskCard({ task }: SortableTaskCardProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="group relative rounded-md border p-3 transition-all duration-200 hover:shadow-sm"
+    >
+      <div
+        {...attributes}
+        {...listeners}
+        className="flex items-start gap-2 cursor-grab active:cursor-grabbing"
+      >
+        <TaskCard
+          task={{
+            id: task.id,
+            title: task.title,
+            status: task.status,
+            priority: task.priority,
+            label: task.label,
+            description: task.description,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+const columns = [
+  { id: "BACKLOG", title: "Backlog" },
+  { id: "TODO", title: "To Do" },
+  { id: "IN_PROGRESS", title: "In Progress" },
+  { id: "IN_REVIEW", title: "In Review" },
+  { id: "DONE", title: "Done" },
+] as const;
+
 export default function BoardPage() {
   const pathname = usePathname();
   const workspaceId = pathname.split("/").at(3) ?? "";
 
-  const [filters, setFilters] = React.useState<BoardFilters>({});
-  const [, setTasks] = React.useState<TaskSummary[]>([]);
-  const [total, setTotal] = React.useState<number>(0);
+  const [filters, setFilters] = useState<BoardFilters>({});
+  const [tasks, setTasks] = useState<TaskSummary[]>([]);
+  const [total, setTotal] = useState<number>(0);
 
-  React.useEffect(() => {
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  useEffect(() => {
     if (!workspaceId) return;
     async function loadTasks() {
-      const result = await getTasksAction(workspaceId, "", filters);
+      const result = await getTasksWorkspaceAction(workspaceId, filters);
       if (result.tasks) {
         setTasks(
           result.tasks.map((task) => ({
@@ -52,12 +130,43 @@ export default function BoardPage() {
     setFilters((prev) => ({ ...prev, ...updates }));
   };
 
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (!active || !over) return;
+
+    const activeId = active.id as string;
+    const overId = over.id as string;
+
+    if (!overId) return;
+
+    // Get the task data from the active element
+    const activeTask = tasks.find((t) => t.id === activeId);
+    const overTask = tasks.find((t) => t.id === overId);
+
+    if (!activeTask || !overTask) return;
+
+    const activeIndex = tasks.findIndex((t) => t.id === activeId);
+    const overIndex = tasks.findIndex((t) => t.id === overId);
+
+    if (activeIndex === -1 || overIndex === -1) return;
+
+    const newTasks = [...tasks];
+    [newTasks[activeIndex], newTasks[overIndex]] = [newTasks[overIndex], newTasks[activeIndex]];
+
+    if (activeTask.status !== overTask.status) {
+      newTasks[activeIndex] = { ...newTasks[activeIndex], status: overTask.status };
+    }
+
+    setTasks(newTasks);
+  };
+
   return (
     <PlaceholderPage
       eyebrow="Project board"
       title="Board"
       description="Move work through a simple visual flow"
-      nextStep="Kanban columns and task cards will be introduced in the Kanban unit."
+      nextStep="Drag and drop tasks between columns to update their status."
     >
       <div className="flex items-center gap-2 mb-4">
         <div className="space-y-2">
@@ -88,7 +197,9 @@ export default function BoardPage() {
           <Select
             value={filters.priority ?? ""}
             onValueChange={(val) =>
-              handleFilterChange({ priority: val as "LOW" | "MEDIUM" | "HIGH" | "URGENT" })
+              handleFilterChange({
+                priority: val as "LOW" | "MEDIUM" | "HIGH" | "URGENT",
+              })
             }
           >
             <SelectTrigger>
@@ -108,7 +219,9 @@ export default function BoardPage() {
           <Select
             value={filters.label ?? ""}
             onValueChange={(val) =>
-              handleFilterChange({ label: val as "FEATURE" | "BUG" | "CHORE" | "DOCS" })
+              handleFilterChange({
+                label: val as "FEATURE" | "BUG" | "CHORE" | "DOCS",
+              })
             }
           >
             <SelectTrigger>
@@ -133,6 +246,30 @@ export default function BoardPage() {
         />
         <p className="text-xs text-muted-foreground mt-2">{total} tasks found</p>
       </div>
+
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {columns.map((column) => (
+            <div key={column.id} className="group">
+              <h2 className="text-sm font-medium text-muted-foreground mb-2">{column.title}</h2>
+              <SortableContext
+                items={tasks.filter((t) => t.status === column.id).map((t) => t.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                {tasks
+                  .filter((task) => task.status === column.id)
+                  .map((task) => (
+                    <SortableTaskCard
+                      key={task.id}
+                      task={{ ...task, label: task.label ?? "FEATURE" }}
+                    />
+                  ))}
+              </SortableContext>
+            </div>
+          ))}
+        </div>
+        <DragOverlay />
+      </DndContext>
     </PlaceholderPage>
   );
 }

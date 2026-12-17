@@ -7,6 +7,7 @@ import {
   updateTask,
   deleteTask,
   getTasksForProject,
+  getTasksForWorkspace,
   getTaskById,
 } from "./task-service";
 
@@ -143,6 +144,26 @@ export async function deleteTaskAction(
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to delete task.";
     return { status: "error", message };
+  }
+}
+
+export async function getTasksWorkspaceAction(
+  workspaceId: string,
+  filters?: {
+    status?: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+    label?: "FEATURE" | "BUG" | "CHORE" | "DOCS";
+    search?: string;
+    limit?: number;
+    page?: number;
+  },
+) {
+  try {
+    const session = await requireSession();
+    const { tasks, total } = await getTasksForWorkspace(session.user.id, workspaceId, filters);
+    return { tasks, total };
+  } catch {
+    return { tasks: [], total: 0, error: "Failed to load tasks." };
   }
 }
 

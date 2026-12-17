@@ -207,6 +207,51 @@ export async function getTasksForProject(
   return { tasks, total };
 }
 
+export async function getTasksForWorkspace(
+  userId: string,
+  workspaceId: string,
+  filters?: {
+    status?: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+    label?: "FEATURE" | "BUG" | "CHORE" | "DOCS";
+    search?: string;
+    limit?: number;
+    page?: number;
+  },
+) {
+  await requirePermission(userId, workspaceId, "workspace:view");
+
+  const where = {
+    project: { workspaceId },
+    ...(filters?.status && { status: filters.status }),
+    ...(filters?.priority && { priority: filters.priority }),
+    ...(filters?.label && { label: filters.label }),
+    ...(filters?.search && {
+      OR: [{ title: { contains: filters.search } }, { description: { contains: filters.search } }],
+    }),
+  };
+
+  const page = filters?.page ?? 0;
+  const limit = filters?.limit ?? 20;
+  const skip = page * limit;
+
+  const [tasks, total] = await Promise.all([
+    db.task.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: limit,
+      include: {
+        assignee: { select: { id: true, name: true, email: true, image: true } },
+        createdBy: { select: { id: true, name: true, email: true } },
+      },
+    }),
+    db.task.count({ where }),
+  ]);
+
+  return { tasks, total };
+}
+
 export async function getTaskById(userId: string, workspaceId: string, taskId: string) {
   await requirePermission(userId, workspaceId, "workspace:view");
 
