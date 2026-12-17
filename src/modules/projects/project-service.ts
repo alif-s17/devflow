@@ -1,7 +1,6 @@
 "use service";
 
 import { db } from "@/lib/db";
-import { AuthorizationError } from "@/lib/errors";
 import { requirePermission } from "@/modules/auth/require-permission";
 
 export type ProjectSummary = {
@@ -41,7 +40,7 @@ export async function createProject(
     },
   });
 
-  return { ok: true as const, project };
+  return { ok: true as const, project: project as ProjectSummary };
 }
 
 export async function updateProject(
@@ -76,11 +75,7 @@ export async function updateProject(
   return { ok: true as const, project };
 }
 
-export async function archiveProject(
-  userId: string,
-  workspaceId: string,
-  projectId: string,
-) {
+export async function archiveProject(userId: string, workspaceId: string, projectId: string) {
   await requirePermission(userId, workspaceId, "project:update");
 
   await db.project.update({
@@ -91,11 +86,7 @@ export async function archiveProject(
   return { ok: true as const };
 }
 
-export async function deleteProject(
-  userId: string,
-  workspaceId: string,
-  projectId: string,
-) {
+export async function deleteProject(userId: string, workspaceId: string, projectId: string) {
   await requirePermission(userId, workspaceId, "project:delete");
 
   await db.project.delete({
@@ -105,10 +96,7 @@ export async function deleteProject(
   return { ok: true as const };
 }
 
-export async function getProjectsForWorkspace(
-  userId: string,
-  workspaceId: string,
-) {
+export async function getProjectsForWorkspace(userId: string, workspaceId: string) {
   await requirePermission(userId, workspaceId, "workspace:view");
 
   const projects = await db.project.findMany({

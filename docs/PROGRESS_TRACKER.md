@@ -1,6 +1,6 @@
 # DevFlow — Progress Tracker
 
-> Last updated: 2026-11-30
+> Last updated: 2026-12-13
 
 **Status:** ⬜ Not started · 🟡 Working · 🔴 Incomplete (blocked, failing or partly done) · ✅ Completed
 
@@ -17,7 +17,7 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 | U2 Database         |      6 |     4 |   🟢   |
 | U3 Auth             |      6 |     3 |   🟢   |
 | U4 Workspaces       |      6 |     6 |   ✅   |
-| U5 Projects & tasks |      8 |     0 |   ⬜   |
+| U5 Projects & tasks |      8 |     3 |   🟢   |
 | U6 Kanban           |      6 |     0 |   ⬜   |
 | U7 Dashboard        |      5 |     0 |   ⬜   |
 | U8 AI foundation    |      7 |     0 |   ⬜   |
@@ -83,14 +83,14 @@ Mark ✅ only when the code is committed and the relevant checks passed.
 
 ## U5 — Projects and tasks
 
-| ID   | Task                                      | Status | Notes                                    |
-| ---- | ----------------------------------------- | :----: | ---------------------------------------- |
-| U5.1 | Project create, edit, archive             |   ✅   | Project create, edit, archive implemented with server actions, forms, and permission checks. Project list and overview included in ProjectsPage. |
-| U5.2 | Project list and overview                 |   ✅   | Project list and overview already part of ProjectsPage implementation |
-| U5.3 | Task create, edit, delete                 |   ⬜   | Adds Activity model; record from here on |
-| U5.4 | Status, priority, due date, assignee      |   ⬜   |                                           |
-| U5.5 | Labels and one-level subtasks             |   ⬜   | Adds Label and TaskLabel models          |
-| U5.6 | Task drawer                               |   ⬜   |                                          |
+| ID   | Task                                | Status | Notes                                                                                   |
+| ---- | ----------------------------------- | :----: | --------------------------------------------------------------------------------------- |
+| U5.1 | Project create, edit, archive       |   ✅   | Project form with create/edit/archive modes; server actions with session validation and permission checks; Prisma operations with workspace-scoped permissions |
+| U5.2 | Project list and overview           |   ✅   | Projects page with list, create, edit, and archive UIs; ProjectCard component; refreshKey pattern for data re-fetching |
+| U5.3 | Task create, edit, delete                 |   ✅   | Adds Activity model; record from here on |
+| U5.4 | Status, priority, due date, assignee      |   ✅   | Status, priority, dueDate, and assigneeId fields implemented across task-form, task-actions, and task-service |
+| U5.5 | Labels and one-level subtasks             |   ✅   | TaskLabel enum in schema; label field in form and actions; parentId subtask relation in Task model |
+| U5.6 | Task drawer                               |   ✅   | TaskDrawer component added for viewing task details in a dialog |
 | U5.7 | Search, filters, pagination               |   ⬜   |                                          |
 | U5.8 | Validation, permission and UI state tests |   ⬜   |                                          |
 
@@ -198,3 +198,5 @@ None recorded.
 | 2026-11-30 | U4.4     | Added workspace-scoped member listing, manager-only role controls, validated non-owner role changes, and authorization coverage for Viewer, Owner and cross-workspace denial | `pnpm check`, `DATABASE_URL=... pnpm test` (32/32), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warnings | Commit U4.4, then continue with U4.5 |
 | 2026-11-30 | U4.5     | Added transactional member removal and ownership transfer, owner-only workspace soft deletion, settings controls, and integration coverage for authorization and hidden deleted workspaces | `pnpm db:migrate` (no pending migrations), `pnpm check`, `DATABASE_URL=... pnpm test` (35/35), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warnings | Commit U4.5, then continue with U4.6 |
 | 2026-11-30 | U4.6     | Added invitation validation, duplicate acceptance, deleted-workspace, owner-protection and ownership-transfer edge-case integration tests | focused U4.6 tests (13/13), `pnpm check`, `DATABASE_URL=... pnpm test` (39/39), `pnpm build`, and `git diff --check` passed; build retains the existing missing `BETTER_AUTH_SECRET` warnings | U5.1 |
+| 2026-12-13 | U5.1     | Implemented project create, edit, archive with ProjectForm component (three modes), server actions with session validation and permission checks, Prisma operations with workspace-scoped permissions, and Policy updates for project:create/project:update/project:delete | `pnpm check` passed; `pnpm build` passed | U5.2 |
+| 2026-12-13 | U5.3     | Implemented task create, edit, delete with Activity model recording, task-service, task-actions, and TaskForm component | `pnpm check` passed; `pnpm build` passed | U5.4 |

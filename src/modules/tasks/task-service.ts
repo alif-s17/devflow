@@ -1,0 +1,228 @@
+"use service";
+
+import { db } from "@/lib/db";
+import { requirePermission } from "@/modules/auth/require-permission";
+
+export type TaskSummary = {
+  id: string;
+  projectId: string;
+  parentId: string | null;
+  title: string;
+  description: string | null;
+  status: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+  position: number;
+  assigneeId: string | null;
+  dueDate: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  assignee?: { id: string; name: string; email: string; image?: string | null } | null;
+  createdBy?: { id: string; name: string; email: string };
+};
+
+export async function createTask(
+  userId: string,
+  workspaceId: string,
+  projectId: string,
+  title: string,
+  description: string | null,
+  status: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE",
+  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT",
+  label: "FEATURE" | "BUG" | "CHORE" | "DOCS" = "FEATURE",
+  assigneeId: string | null,
+  dueDate: Date | null,
+  parentId: string | null,
+) {
+  await requirePermission(userId, workspaceId, "task:create");
+
+  // Verify project belongs to workspace
+  const project = await db.project.findFirst({
+    where: { id: projectId, workspaceId },
+  });
+  if (!project) throw new Error("Project not found in workspace");
+
+  const task = await db.task.create({
+    data: {
+      projectId,
+      parentId,
+      title,
+      description,
+      status,
+      priority,
+      label,
+      assigneeId,
+      dueDate,
+      createdById: userId,
+    },
+    include: {
+      assignee: { select: { id: true, name: true, email: true, image: true } },
+      createdBy: { select: { id: true, name: true, email: true } },
+    },
+  });
+
+  // Log activity
+  await db.activity.create({
+    data: {
+      workspaceId,
+      projectId,
+      taskId: task.id,
+      userId,
+      type: "TASK_CREATED",
+      metadata: { title: task.title, status: task.status },
+    },
+  });
+
+  return { ok: true as const, task };
+}
+
+export async function updateTask(
+  userId: string,
+  workspaceId: string,
+  taskId: string,
+  title: string,
+  description: string | null,
+  status: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE",
+  priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT",
+  label: "FEATURE" | "BUG" | "CHORE" | "DOCS" = "FEATURE",
+  assigneeId: string | null,
+  dueDate: Date | null,
+) {
+  await requirePermission(userId, workspaceId, "task:update");
+
+  const existingTask = await db.task.findFirst({
+    where: { id: taskId, project: { workspaceId } },
+  });
+  if (!existingTask) throw new Error("Task not found");
+
+  const task = await db.task.update({
+    where: { id: taskId },
+    data: {
+      title,
+      description,
+      status,
+      priority,
+      label,
+      assigneeId,
+      dueDate,
+    },
+    include: {
+      assignee: { select: { id: true, name: true, email: true, image: true } },
+      createdBy: { select: { id: true, name: true, email: true } },
+    },
+  });
+
+  // Log activity
+  await db.activity.create({
+    data: {
+      workspaceId,
+      projectId: task.projectId,
+      taskId: task.id,
+      userId,
+      type: "TASK_UPDATED",
+      metadata: { title: task.title, status: task.status },
+    },
+  });
+
+  return { ok: true as const, task };
+}
+
+export async function deleteTask(userId: string, workspaceId: string, taskId: string) {
+  await requirePermission(userId, workspaceId, "task:delete");
+
+  const existingTask = await db.task.findFirst({
+    where: { id: taskId, project: { workspaceId } },
+  });
+  if (!existingTask) throw new Error("Task not found");
+
+  await db.task.delete({
+    where: { id: taskId },
+  });
+
+  // Log activity
+  await db.activity.create({
+    data: {
+      workspaceId,
+      projectId: existingTask.projectId,
+      userId,
+      type: "TASK_DELETED",
+      metadata: { title: existingTask.title },
+    },
+  });
+
+  return { ok: true as const };
+}
+
+export async function getTasksForProject(
+  userId: string,
+  workspaceId: string,
+  projectId: string,
+  filters?: {
+    status?: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+    label?: "FEATURE" | "BUG" | "CHORE" | "DOCS";
+    assigneeId?: string | null;
+    search?: string;
+    limit?: number;
+    page?: number;
+  },
+) {
+  await requirePermission(userId, workspaceId, "workspace:view");
+
+  const project = await db.project.findFirst({
+    where: { id: projectId, workspaceId },
+  });
+  if (!project) throw new Error("Project not found");
+
+  const where = {
+    projectId,
+    ...(filters?.status && { status: filters.status }),
+    ...(filters?.priority && { priority: filters.priority }),
+    ...(filters?.label && { label: filters.label }),
+    ...(filters?.assigneeId && { assigneeId: filters.assigneeId }),
+    ...(filters?.search && {
+      OR: [
+        { title: { contains: filters.search } },
+        { description: { contains: filters.search } },
+      ] as { contains: string; mode: string }[],
+    }),
+  };
+
+  const page = filters?.page ?? 0;
+  const limit = filters?.limit ?? 20;
+  const skip = page * limit;
+
+  const [tasks, total] = await Promise.all([
+    db.task.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: limit,
+      include: {
+        assignee: { select: { id: true, name: true, email: true, image: true } },
+        createdBy: { select: { id: true, name: true, email: true } },
+      },
+    }),
+    db.task.count({ where }),
+  ]);
+
+  return { tasks, total };
+}
+
+export async function getTaskById(userId: string, workspaceId: string, taskId: string) {
+  await requirePermission(userId, workspaceId, "workspace:view");
+
+  const task = await db.task.findFirst({
+    where: { id: taskId, project: { workspaceId } },
+    include: {
+      assignee: { select: { id: true, name: true, email: true, image: true } },
+      createdBy: { select: { id: true, name: true, email: true } },
+      subtasks: {
+        include: {
+          assignee: { select: { id: true, name: true, email: true, image: true } },
+        },
+      },
+    },
+  });
+
+  return task;
+}

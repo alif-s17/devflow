@@ -20,7 +20,9 @@
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
+    "@radix-ui/react-select": "^2.4.4",
     "better-auth": "1.7.28",
+    "lucide-react": "^1.91.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

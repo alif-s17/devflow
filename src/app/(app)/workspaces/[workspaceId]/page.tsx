@@ -3,20 +3,14 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select, SelectTrigger, SelectContent, SelectItem } from "@/components/ui/select";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { ProjectsPageError, ProjectsPageSkeleton } from "@/components/app-shell/placeholder-page";
 import { ProjectSummary } from "@/modules/projects/project-service";
-import { getProjectsAction, getProjectAction } from "@/modules/projects/project-actions";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ProjectFormValues } from "@/modules/projects/project-actions";
+import { getProjectsAction } from "@/modules/projects/project-actions";
 import { ProjectForm } from "@/components/projects/project-form";
 
-export function ProjectsPage() {
+export default function ProjectsPage() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const workspaceId = pathname.split("/").at(3);
 
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
@@ -34,86 +28,44 @@ export function ProjectsPage() {
 
   const [editingProject, setEditingProject] = useState<ProjectSummary | null>(null);
 
+  const [refreshKey, setRefreshKey] = useState(0);
+
   useEffect(() => {
-    if (!workspaceId) {
-      setError("Workspace ID not found");
-      setLoading(false);
-      return;
-    }
-    loadProjects();
-  }, [workspaceId]);
+    if (!workspaceId) return;
 
-  const loadProjects = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await getProjectsAction(workspaceId);
-      if (result.error) {
-        setError(result.error);
+    let isMounted = true;
+
+    // Use a promise or microtask to avoid synchronous setState inside effect body
+    Promise.resolve().then(() => {
+      if (isMounted) {
+        setLoading(true);
+        setError(null);
+      }
+    });
+
+    getProjectsAction(workspaceId)
+      .then((result) => {
+        if (!isMounted) return;
+        if (result.error) {
+          setError(result.error);
+          setProjects([]);
+        } else {
+          setProjects(result.projects);
+        }
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setError("Failed to load projects");
         setProjects([]);
-      } else {
-        setProjects(result.projects);
-      }
-    } catch (err) {
-      setError("Failed to load projects");
-      setProjects([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
 
-  const handleSubmit = async (data: ProjectFormValues) => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      switch (mode) {
-        case "create": {
-          const result = await createProjectAction(workspaceId, data);
-          if (result.status === "error") {
-            setError(result.message);
-          } else {
-            setFormData({ name: "", description: undefined, dueDate: undefined, status: "ACTIVE" });
-            setMode("list");
-            loadProjects();
-          }
-          break;
-        }
-        case "edit": {
-          if (!formData.projectId) break;
-          const result = await updateProjectAction(
-            workspaceId,
-            formData.projectId,
-            formData
-          );
-          if (result.status === "error") {
-            setError(result.message);
-          } else {
-            setFormData({ name: "", description: undefined, dueDate: undefined, status: "ACTIVE" });
-            setMode("list");
-            loadProjects();
-          }
-          break;
-        }
-        case "archive": {
-          if (!formData.projectId) break;
-          const result = await archiveProjectAction(workspaceId, formData.projectId);
-          if (result.status === "error") {
-            setError(result.message);
-          } else {
-            setFormData({ name: "", description: undefined, dueDate: undefined, status: "ACTIVE" });
-            setMode("list");
-            loadProjects();
-          }
-          break;
-        }
-      }
-    } catch (err) {
-      setError("Operation failed");
-    } finally {
-      setLoading(false);
-    }
-  };
+    return () => {
+      isMounted = false;
+    };
+  }, [workspaceId, refreshKey]);
 
   if (!workspaceId) {
     return (
@@ -135,20 +87,24 @@ export function ProjectsPage() {
         <CardContent>
           {loading && <ProjectsPageSkeleton rows={4} />}
 
-          {error && (
-            <p className="text-destructive">{error}</p>
-          )}
+          {error && <p className="text-destructive">{error}</p>}
 
           {!loading && projects.length === 0 && (
-            <p className="text-muted-foreground">
-              No projects found. Create one to get started.
-            </p>
+            <p className="text-muted-foreground">No projects found. Create one to get started.</p>
           )}
 
           {!loading && projects.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {projects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  onEdit={(p) => setEditingProject(p)}
+                  onArchive={(id, name) => {
+                    setMode("archive");
+                    setFormData({ ...formData, projectId: id, name });
+                  }}
+                />
               ))}
             </div>
           )}
@@ -156,7 +112,7 @@ export function ProjectsPage() {
           {/* Create/Edit/Form Section */}
           {mode === "list" && (
             <div className="mt-4">
-              <Button onClick={() => setMode("create")} className="primary">
+              <Button onClick={() => setMode("create")} variant="primary">
                 Create Project
               </Button>
             </div>
@@ -168,13 +124,13 @@ export function ProjectsPage() {
               mode="create"
               initialValues={{
                 name: formData.name,
-                description: formData.description,
+                description: formData.description ?? undefined,
                 dueDate: formData.dueDate,
                 status: formData.status,
               }}
               onSuccess={() => {
                 setMode("list");
-                loadProjects();
+                setRefreshKey((k) => k + 1);
               }}
             />
           )}
@@ -186,7 +142,7 @@ export function ProjectsPage() {
                 mode="edit"
                 initialValues={{
                   name: editingProject.name,
-                  description: editingProject.description,
+                  description: editingProject.description ?? undefined,
                   dueDate: editingProject.dueDate?.toISOString().split("T")[0] || "",
                   status: editingProject.status,
                   projectId: editingProject.id,
@@ -194,7 +150,7 @@ export function ProjectsPage() {
                 onSuccess={() => {
                   setEditingProject(null);
                   setMode("list");
-                  loadProjects();
+                  setRefreshKey((k) => k + 1);
                 }}
               />
             </div>
@@ -213,7 +169,7 @@ export function ProjectsPage() {
               }}
               onSuccess={() => {
                 setMode("list");
-                loadProjects();
+                setRefreshKey((k) => k + 1);
               }}
             />
           )}
@@ -223,7 +179,15 @@ export function ProjectsPage() {
   );
 }
 
-function ProjectCard({ project }: { project: ProjectSummary }) {
+function ProjectCard({
+  project,
+  onEdit,
+  onArchive,
+}: {
+  project: ProjectSummary;
+  onEdit: (project: ProjectSummary) => void;
+  onArchive: (projectId: string, name: string) => void;
+}) {
   return (
     <Card className="p-4">
       <CardHeader className="pb-2">
@@ -231,9 +195,7 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
       </CardHeader>
       <CardContent className="space-y-1">
         {project.description && (
-          <p className="text-sm text-muted-foreground line-clamp-2">
-            {project.description}
-          </p>
+          <p className="text-sm text-muted-foreground line-clamp-2">{project.description}</p>
         )}
         {project.dueDate && (
           <p className="text-xs text-muted-foreground">
@@ -248,25 +210,18 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
       </CardContent>
       <div className="flex gap-2 mt-3">
         <Button
-          variant="outline"
-          size="icon"
-          onClick={() => setEditingProject(project)}
+          variant="ghost"
+          size="sm"
+          onClick={() => onEdit(project)}
           aria-label={`Edit project ${project.name}`}
         >
           ✏️
         </Button>
         {project.status === "ACTIVE" && (
           <Button
-            variant="outline"
-            size="icon"
-            onClick={() => {
-              setMode("archive");
-              setFormData({
-                ...formData,
-                projectId: project.id,
-                name: project.name,
-              });
-            }}
+            variant="ghost"
+            size="sm"
+            onClick={() => onArchive(project.id, project.name)}
             aria-label={`Archive project ${project.name}`}
           >
             📦
