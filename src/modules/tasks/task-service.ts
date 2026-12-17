@@ -88,6 +88,7 @@ export async function updateTask(
   label: "FEATURE" | "BUG" | "CHORE" | "DOCS" = "FEATURE",
   assigneeId: string | null,
   dueDate: Date | null,
+  position?: number,
 ) {
   await requirePermission(userId, workspaceId, "task:update");
 
@@ -106,6 +107,7 @@ export async function updateTask(
       label,
       assigneeId,
       dueDate,
+      ...(position !== undefined ? { position } : {}),
     },
     include: {
       assignee: { select: { id: true, name: true, email: true, image: true } },

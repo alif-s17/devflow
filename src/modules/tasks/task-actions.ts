@@ -89,6 +89,8 @@ export async function updateTaskAction(
   const assigneeId = (formData.get("assigneeId") as string) || null;
   const dueDateStr = formData.get("dueDate") as string | null;
   const dueDate = dueDateStr ? new Date(dueDateStr) : null;
+  const positionStr = formData.get("position") as string | null;
+  const position = positionStr ? Number(positionStr) : undefined;
 
   if (!title || !title.trim()) {
     return { status: "error", message: "Task title is required." };
@@ -106,6 +108,7 @@ export async function updateTaskAction(
       label,
       assigneeId,
       dueDate,
+      position,
     );
 
     if (!result.ok) return { status: "error", message: "Failed to update task." };

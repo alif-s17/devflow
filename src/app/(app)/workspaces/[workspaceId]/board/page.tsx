@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { getTasksWorkspaceAction } from "@/modules/tasks/task-actions";
+import { getTasksWorkspaceAction, updateTaskAction } from "@/modules/tasks/task-actions";
 import type { TaskSummary } from "@/modules/tasks/task-service";
 import { TaskCard } from "@/components/tasks/task-card";
 import {
@@ -105,7 +105,7 @@ export default function BoardPage() {
     setDraggedId(null);
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     setDraggedId(null);
 
@@ -142,7 +142,26 @@ export default function BoardPage() {
       newTasks.splice(overIndex, 0, { ...removed, status: overColumn });
     }
 
-    setTasks(newTasks);
+    // Compute positions: 0-based index within each column's filtered order
+    const tasksWithPosition = newTasks.map((task) => {
+      const columnIndex = newTasks.filter((t) => t.status === task.status).indexOf(task);
+      return { ...task, position: columnIndex };
+    });
+
+    setTasks(tasksWithPosition);
+
+    // Persist status/order changes; roll back optimistic state on failure
+    const position = tasksWithPosition.find((t) => t.id === activeId)?.position ?? 0;
+
+    const fd = new FormData();
+    fd.set("position", String(position));
+    fd.set("status", overColumn === activeColumn ? activeColumn : overColumn);
+
+    const result = await updateTaskAction(workspaceId, activeId, { status: "idle" }, fd);
+
+    if (result.status === "error") {
+      setTasks(tasks);
+    }
   };
 
   const sensors = useSensors(
