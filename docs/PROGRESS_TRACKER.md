@@ -6,7 +6,7 @@
 6	
 7	Mark ✅ only when the code is committed and the relevant checks passed.
 8	
-9	**Current unit:** U6 · **Next task:** U6.2
+9	**Current unit:** U6 · **Next task:** U6.3
 10	
 11	## Summary
 12	
@@ -18,7 +18,7 @@
 18	| U3 Auth             |      6 |     3 |   🟢   |
 19	| U4 Workspaces       |      6 |     6 |   ✅   |
 20	| U5 Projects & tasks |      8 |     8 |   ✅   |
-21	| U6 Kanban           |      6 |     1 |   🟢   |
+21	| U6 Kanban           |      6 |     2 |   🟢   |
 22	| U7 Dashboard        |      5 |     0 |   ⬜   |
 23	| U8 AI foundation    |      7 |     0 |   ⬜   |
 24	| U9 Real provider    |      4 |     0 |   ⬜   |
@@ -99,7 +99,7 @@
 99	| ID   | Task                                          | Status | Notes                                     |
 100	| ---- | --------------------------------------------- | :----: | ----------------------------------------- |
 101	| U6.1 | Board columns and task cards                  |   ✅   | Five Kanban columns with status/priority filters and search; cards show status and priority tags; workspace-wide query via new getTasksForWorkspace (fixes empty-projectId load bug in board and list pages); committed as d36e508 after pnpm check passed |
-102	| U6.2 | dnd-kit drag with keyboard alternative        |   ⬜   |                                           |
+102	| U6.2 | dnd-kit drag with keyboard alternative        |   ✅   | PointerSensor (8px distance) + KeyboardSensor with sortableKeyboardCoordinates; same-column reorder and cross-column move with status change; DragOverlay renders real dragged task data; committed as 40732d1 after pnpm check passed |
 103	| U6.3 | Persist status and order; rollback on failure |   ⬜   |                                           |
 104	| U6.4 | Comments                                      |   ⬜   | Adds Comment model                        |
 105	| U6.5 | Activity history                              |   ⬜   | Display history; recording starts earlier |
