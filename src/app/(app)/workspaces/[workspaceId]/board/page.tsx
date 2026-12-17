@@ -50,6 +50,8 @@ function SortableTaskCard({ task }: SortableTaskCardProps) {
     id: task.id,
   });
 
+  const dragStyle = isDragging ? "rotate-[1deg] shadow-md" : "rotate-0 shadow-sm";
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -60,7 +62,7 @@ function SortableTaskCard({ task }: SortableTaskCardProps) {
     <div
       ref={setNodeRef}
       style={style}
-      className="group relative rounded-md border p-3 transition-all duration-200 hover:shadow-sm"
+      className={`group relative rounded-md border p-3 transition-all duration-200 hover:shadow-sm ${dragStyle}`}
     >
       <div
         {...attributes}
@@ -97,6 +99,51 @@ export default function BoardPage() {
   const [filters, setFilters] = useState<BoardFilters>({});
   const [tasks, setTasks] = useState<TaskSummary[]>([]);
   const [total, setTotal] = useState<number>(0);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+
+  const handleDragStart = () => {
+    setDraggedId(null);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setDraggedId(null);
+
+    if (!active || !over) return;
+
+    const activeId = active.id as string;
+    const overId = over.id as string;
+
+    if (!overId || activeId === overId) return;
+
+    // Get the task data from the active element
+    const activeTask = tasks.find((t) => t.id === activeId);
+    const overTask = tasks.find((t) => t.id === overId);
+
+    if (!activeTask || !overTask) return;
+
+    const activeColumn = activeTask.status;
+    const overColumn = overTask.status;
+
+    const activeIndex = tasks.findIndex((t) => t.id === activeId);
+    const overIndex = tasks.findIndex((t) => t.id === overId);
+
+    if (activeIndex === -1 || overIndex === -1) return;
+
+    const newTasks = [...tasks];
+
+    if (activeColumn === overColumn) {
+      // Same column: reorder by swapping positions with the item at the drop index
+      const [removed] = newTasks.splice(activeIndex, 1);
+      newTasks.splice(overIndex, 0, { ...removed });
+    } else {
+      // Cross-column: move the task to the target column and put it at the drop index
+      const [removed] = newTasks.splice(activeIndex, 1);
+      newTasks.splice(overIndex, 0, { ...removed, status: overColumn });
+    }
+
+    setTasks(newTasks);
+  };
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -126,39 +173,10 @@ export default function BoardPage() {
     loadTasks();
   }, [workspaceId, filters]);
 
+  const draggedTask = draggedId ? tasks.find((t) => t.id === draggedId) : undefined;
+
   const handleFilterChange = (updates: Partial<BoardFilters>) => {
     setFilters((prev) => ({ ...prev, ...updates }));
-  };
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-
-    if (!active || !over) return;
-
-    const activeId = active.id as string;
-    const overId = over.id as string;
-
-    if (!overId) return;
-
-    // Get the task data from the active element
-    const activeTask = tasks.find((t) => t.id === activeId);
-    const overTask = tasks.find((t) => t.id === overId);
-
-    if (!activeTask || !overTask) return;
-
-    const activeIndex = tasks.findIndex((t) => t.id === activeId);
-    const overIndex = tasks.findIndex((t) => t.id === overId);
-
-    if (activeIndex === -1 || overIndex === -1) return;
-
-    const newTasks = [...tasks];
-    [newTasks[activeIndex], newTasks[overIndex]] = [newTasks[overIndex], newTasks[activeIndex]];
-
-    if (activeTask.status !== overTask.status) {
-      newTasks[activeIndex] = { ...newTasks[activeIndex], status: overTask.status };
-    }
-
-    setTasks(newTasks);
   };
 
   return (
@@ -247,7 +265,12 @@ export default function BoardPage() {
         <p className="text-xs text-muted-foreground mt-2">{total} tasks found</p>
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {columns.map((column) => (
             <div key={column.id} className="group">
@@ -268,7 +291,13 @@ export default function BoardPage() {
             </div>
           ))}
         </div>
-        <DragOverlay />
+        {draggedId && draggedTask ? (
+          <DragOverlay transition="transform 0.2s ease-out">
+            <div className="w-full max-w-sm rounded-md border border-dashed p-3 shadow-lg rotate-[1deg] bg-white">
+              <TaskCard task={draggedTask} />
+            </div>
+          </DragOverlay>
+        ) : null}
       </DndContext>
     </PlaceholderPage>
   );
