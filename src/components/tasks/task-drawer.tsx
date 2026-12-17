@@ -6,6 +6,7 @@ import {
   getTaskAction,
   createCommentAction,
   getCommentsAction,
+  getActivitiesAction,
 } from "@/modules/tasks/task-actions";
 import { Button } from "@/components/ui/button";
 import { TaskForm } from "./task-form";
@@ -30,6 +31,15 @@ export function TaskDrawer({
   const [comments, setComments] = useState<
     { id: string; content: string; createdAt: string; user: { name: string | null } }[]
   >([]);
+  const [activities, setActivities] = useState<
+    {
+      id: string;
+      type: string;
+      createdAt: string;
+      user: { name: string | null };
+      metadata?: Record<string, unknown>;
+    }[]
+  >([]);
   const [loading, setLoading] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [commentContent, setCommentContent] = useState("");
@@ -50,6 +60,16 @@ export function TaskDrawer({
             content: c.content,
             createdAt: c.createdAt.toISOString(),
             user: { name: c.user.name },
+          })),
+        );
+        const activitiesResult = await getActivitiesAction(workspaceId, taskId);
+        setActivities(
+          (activitiesResult.activities ?? []).map((a) => ({
+            id: a.id,
+            type: a.type,
+            createdAt: a.createdAt.toISOString(),
+            user: { name: a.user?.name ?? null },
+            metadata: a.metadata as Record<string, unknown> | undefined,
           })),
         );
       } catch {
@@ -96,6 +116,36 @@ export function TaskDrawer({
       setCommentError("Failed to add comment.");
     } finally {
       setCommentLoading(false);
+    }
+  };
+
+  const formatActivityType = (type: string) => {
+    switch (type) {
+      case "TASK_CREATED":
+        return "Created";
+      case "TASK_UPDATED":
+        return "Updated";
+      case "TASK_DELETED":
+        return "Deleted";
+      case "COMMENT_CREATED":
+        return "Comment";
+      default:
+        return type;
+    }
+  };
+
+  const formatActivityMessage = (type: string, metadata?: Record<string, unknown>) => {
+    switch (type) {
+      case "TASK_CREATED":
+        return `Created task "${metadata?.title ?? ""}" (${metadata?.status ?? ""})`;
+      case "TASK_UPDATED":
+        return `Updated task "${metadata?.title ?? ""}" to ${metadata?.status ?? ""}`;
+      case "TASK_DELETED":
+        return `Deleted task "${metadata?.title ?? ""}"`;
+      case "COMMENT_CREATED":
+        return `Added a comment: "${metadata?.content ?? ""}"`;
+      default:
+        return type;
     }
   };
 
@@ -205,6 +255,34 @@ export function TaskDrawer({
                   <p className="mt-2 text-xs text-muted-foreground">No comments yet.</p>
                 )}
                 <form onSubmit={handleCommentSubmit} className="mt-4 flex flex-col gap-2" action="">
+                  {/* Activity History */}
+                  <div className="border-t pt-4">
+                    <h4 className="font-semibold text-muted-foreground mb-2">Activity</h4>
+                    {activities.length > 0 ? (
+                      <ul className="space-y-3">
+                        {activities.map((a) => (
+                          <li key={a.id} className="text-sm">
+                            <div className="flex items-baseline gap-2">
+                              <span className="font-medium text-xs text-muted-foreground">
+                                {a.user?.name ?? "Unknown user"}
+                              </span>
+                              <span className="text-xs px-1.5 py-0.5 bg-secondary rounded">
+                                {formatActivityType(a.type)}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-muted-foreground">
+                              {formatActivityMessage(a.type, a.metadata)}
+                            </p>
+                            <p className="mt-1 text-[10px] text-muted-foreground">
+                              {new Date(a.createdAt).toLocaleString()}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-xs text-muted-foreground">No activity yet.</p>
+                    )}
+                  </div>
                   <div className="space-y-2">
                     <label
                       htmlFor="comment-content"

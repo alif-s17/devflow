@@ -11,6 +11,7 @@ import {
   getTaskById,
   createComment,
   getCommentsForTask,
+  getActivitiesForTask,
 } from "./task-service";
 
 export type TaskActionState = {
@@ -217,6 +218,16 @@ export async function getCommentsAction(workspaceId: string, taskId: string) {
     return { comments };
   } catch {
     return { comments: [], error: "Failed to load comments." };
+  }
+}
+
+export async function getActivitiesAction(workspaceId: string, taskId: string) {
+  try {
+    const session = await requireSession();
+    const activities = await getActivitiesForTask(session.user.id, workspaceId, taskId);
+    return { activities };
+  } catch {
+    return { activities: [], error: "Failed to load activities." };
   }
 }
 

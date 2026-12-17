@@ -335,3 +335,23 @@ export async function getCommentsForTask(userId: string, workspaceId: string, ta
 
   return comments;
 }
+
+export async function getActivitiesForTask(userId: string, workspaceId: string, taskId: string) {
+  await requirePermission(userId, workspaceId, "workspace:view");
+
+  const task = await db.task.findFirst({
+    where: { id: taskId, project: { workspaceId } },
+    select: { id: true },
+  });
+  if (!task) throw new Error("Task not found");
+
+  const activities = await db.activity.findMany({
+    where: { taskId, workspaceId },
+    orderBy: { createdAt: "asc" },
+    include: {
+      user: { select: { id: true, name: true } },
+    },
+  });
+
+  return activities;
+}
