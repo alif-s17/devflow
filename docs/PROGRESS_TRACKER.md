@@ -104,3 +104,57 @@
 104	| U6.4 | Comments                                      |   ✅   | Adds Comment model; committed as 0617ab5 after pnpm check passed |
 105	| U6.5 | Activity history                              |   ✅   | Activity history section in task drawer; committed as 23493af after pnpm check passed |
 106	| U6.6 | Board and comment tests                       |   ✅   | Test file: tests/task-board-comment.test.ts; covers drag/drop status/position persistence and comment creation auth/validation; committed as b194e12 after pnpm check passed |
+
+## U7 — Dashboard and analytics
+| ID | Task | Status | Notes |
+|---|---|:-:|---|
+| U7.1 | Project progress calculation and tests |   ✅   | `getDashboardMetrics` in `src/modules/tasks/task-service.ts` returns bounded status/priority counts plus overdue/upcoming from one `findMany`/`count` pair; server action `getDashboardMetricsAction` in `task-actions.ts`; `tests/task-dashboard-metrics.test.ts` covers counts, overdue/upcoming rules (ignores DONE, due-date-less tasks) and workspace isolation; committed as 35ffa37 after `pnpm check` and the new tests passed |
+| U7.2 | Counts by status and priority with charts | ⬜ | |
+| U7.3 | Overdue and upcoming tasks | ⬜ | |
+| U7.4 | My Tasks view | ⬜ | |
+| U7.5 | Basic team workload view | ⬜ | |
+
+## U8 — AI foundation
+| ID | Task | Status | Notes |
+|---|---|:-:|---|
+| U8.1 | `LlmProvider` interface and config | ⬜ | |
+| U8.2 | Mock provider and disabled state | ⬜ | |
+| U8.3 | Zod output schemas | ⬜ | |
+| U8.4 | Milestone, AiRun, AiProposal models | ⬜ | Also adds Task.milestoneId |
+| U8.5 | Timeouts, retries, errors, usage logging | ⬜ | |
+| U8.6 | Breakdown form and editable proposal UI | ⬜ | |
+| U8.7 | Approval with re-authorization and tests | ⬜ | |
+
+## U9 — Real provider
+| ID | Task | Status | Notes |
+|---|---|:-:|---|
+| U9.1 | Anthropic adapter | ⬜ | |
+| U9.2 | Server-only key and model configuration | ⬜ | |
+| U9.3 | Provider failure tests | ⬜ | |
+| U9.4 | Small evaluation set and known limitations | ⬜ | |
+
+## U10 — Polish
+| ID | Task | Status | Notes |
+|---|---|:-:|---|
+| U10.1 | Responsive refinements | ⬜ | |
+| U10.2 | Keyboard and accessibility review | ⬜ | |
+| U10.3 | Performance review | ⬜ | |
+
+## U11 — Release
+| ID | Task | Status | Notes |
+|---|---|:-:|---|
+| U11.1 | Fill unit and integration test gaps | ⬜ | |
+| U11.2 | Playwright critical journey | ⬜ | |
+| U11.3 | Security review and rate limits | ⬜ | |
+| U11.4 | GitHub Actions CI | ⬜ | |
+| U11.5 | Preview and production environments, migrations | ⬜ | |
+| U11.6 | Deploy, smoke test, backup and rollback notes | ⬜ | |
+| U11.7 | README, screenshots, limitations | ⬜ | |
+
+## Backlog (not counted)
+- **R2:** notifications and inbox, mentions, milestone management, dependencies, saved views, calendar, real-time
+- **R3:** assistant, task refinement, summaries, risk insights, agent tools
+
+## Known issues
+None recorded.
+
