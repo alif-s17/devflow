@@ -15,6 +15,7 @@ type IconName =
   | "grid"
   | "list"
   | "menu"
+  | "overdue"
   | "plus"
   | "search"
   | "settings"
@@ -28,6 +29,7 @@ const navigation = [
   { path: "board", label: "Board", icon: "board" as const },
   { path: "list", label: "List", icon: "list" as const },
   { path: "analytics", label: "Analytics", icon: "analytics" as const },
+  { path: "overdue", label: "Overdue", icon: "overdue" as const },
   { path: "settings", label: "Settings", icon: "settings" as const },
 ];
 
@@ -72,6 +74,14 @@ function Icon({ name }: { name: IconName }) {
         <rect x="3" y="3" width="6" height="12" rx="1" />
         <rect x="10" y="7" width="6" height="8" rx="1" />
         <rect x="17" y="5" width="6" height="10" rx="1" />
+      </svg>
+    );
+  }
+  if (name === "overdue") {
+    return (
+      <svg aria-hidden="true" {...common} className="size-[18px]">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 9 2 2 4-4" />
       </svg>
     );
   }

@@ -217,11 +217,16 @@ export async function getTasksForWorkspace(
     priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
     label?: "FEATURE" | "BUG" | "CHORE" | "DOCS";
     search?: string;
+    dueDateFilter?: "overdue" | "upcoming";
     limit?: number;
     page?: number;
   },
 ) {
   await requirePermission(userId, workspaceId, "workspace:view");
+
+  const now = new Date();
+  const sevenDaysFromNow = new Date();
+  sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
 
   const where = {
     project: { workspaceId },
@@ -230,6 +235,14 @@ export async function getTasksForWorkspace(
     ...(filters?.label && { label: filters.label }),
     ...(filters?.search && {
       OR: [{ title: { contains: filters.search } }, { description: { contains: filters.search } }],
+    }),
+    ...(filters?.dueDateFilter === "overdue" && {
+      dueDate: { lt: now },
+      status: { not: { equals: "DONE" as const } },
+    }),
+    ...(filters?.dueDateFilter === "upcoming" && {
+      dueDate: { gte: now, lte: sevenDaysFromNow },
+      status: { not: { equals: "DONE" as const } },
     }),
   };
 

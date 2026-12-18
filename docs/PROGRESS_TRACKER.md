@@ -6,7 +6,7 @@
 6	
 7	Mark ✅ only when the code is committed and the relevant checks passed.
 8	
-9	**Current unit:** U7 · **Next task:** U7.1
+9	**Current unit:** U7 · **Next task:** U7.4
 10	
 11	## Summary
 12	
@@ -19,12 +19,12 @@
 19	| U4 Workspaces       |      6 |     6 |   ✅   |
 20	| U5 Projects & tasks |      8 |     8 |   ✅   |
 21	| U6 Kanban           |      6 |     6 |   ✅   |
-22	| U7 Dashboard        |      5 |     0 |   ⬜   |
+22	| U7 Dashboard        |      5 |     3 |   ⬜   |
 23	| U8 AI foundation    |      7 |     0 |   ⬜   |
 24	| U9 Real provider    |      4 |     0 |   ⬜   |
 25	| U10 Polish          |      3 |     0 |   ⬜   |
 26	| U11 Release         |      7 |     0 |   ⬜   |
-27	| **Total**           | **70** | **22** |        |
+27	| **Total**           | **70** | **23** |        |
 28	
 29	## U0 — Setup
 30	
@@ -110,7 +110,7 @@
 |---|---|:-:|---|
 | U7.1 | Project progress calculation and tests |   ✅   | `getDashboardMetrics` in `src/modules/tasks/task-service.ts` returns bounded status/priority counts plus overdue/upcoming from one `findMany`/`count` pair; server action `getDashboardMetricsAction` in `task-actions.ts`; `tests/task-dashboard-metrics.test.ts` covers counts, overdue/upcoming rules (ignores DONE, due-date-less tasks) and workspace isolation; committed as 35ffa37 after `pnpm check` and the new tests passed |
 | U7.2 | Counts by status and priority with charts | ✅ | Analytics page renders status and priority bar charts with text summaries; committed as 080e2a9 after lint/typecheck/build/tests passed |
-| U7.3 | Overdue and upcoming tasks | ⬜ | |
+| U7.3 | Overdue and upcoming tasks | ✅ | |
 | U7.4 | My Tasks view | ⬜ | |
 | U7.5 | Basic team workload view | ⬜ | |
 

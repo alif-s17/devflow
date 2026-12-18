@@ -242,6 +242,52 @@ export async function getDashboardMetricsAction(workspaceId: string) {
   }
 }
 
+export async function getOverdueTasksAction(
+  workspaceId: string,
+  filters?: {
+    status?: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+    label?: "FEATURE" | "BUG" | "CHORE" | "DOCS";
+    search?: string;
+    limit?: number;
+    page?: number;
+  },
+) {
+  try {
+    const session = await requireSession();
+    const { tasks, total } = await getTasksForWorkspace(session.user.id, workspaceId, {
+      ...filters,
+      dueDateFilter: "overdue",
+    });
+    return { tasks, total };
+  } catch {
+    return { tasks: [], total: 0, error: "Failed to load overdue tasks." };
+  }
+}
+
+export async function getUpcomingTasksAction(
+  workspaceId: string,
+  filters?: {
+    status?: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+    label?: "FEATURE" | "BUG" | "CHORE" | "DOCS";
+    search?: string;
+    limit?: number;
+    page?: number;
+  },
+) {
+  try {
+    const session = await requireSession();
+    const { tasks, total } = await getTasksForWorkspace(session.user.id, workspaceId, {
+      ...filters,
+      dueDateFilter: "upcoming",
+    });
+    return { tasks, total };
+  } catch {
+    return { tasks: [], total: 0, error: "Failed to load upcoming tasks." };
+  }
+}
+
 export async function getTasksAction(
   workspaceId: string,
   projectId: string,
