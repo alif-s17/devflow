@@ -254,6 +254,77 @@ export async function getTasksForWorkspace(
   return { tasks, total };
 }
 
+export async function getDashboardMetrics(userId: string, workspaceId: string) {
+  await requirePermission(userId, workspaceId, "workspace:view");
+
+  const now = new Date();
+  const sevenDaysFromNow = new Date();
+  sevenDaysFromNow.setDate(sevenDaysFromNow.getDate() + 7);
+
+  const [tasks, total] = await Promise.all([
+    db.task.findMany({
+      where: {
+        project: { workspaceId },
+      },
+      select: {
+        id: true,
+        status: true,
+        priority: true,
+        dueDate: true,
+      },
+    }),
+    db.task.count({
+      where: {
+        project: { workspaceId },
+      },
+    }),
+  ]);
+
+  const byStatus: Record<string, number> = {
+    BACKLOG: 0,
+    TODO: 0,
+    IN_PROGRESS: 0,
+    IN_REVIEW: 0,
+    DONE: 0,
+  };
+  const byPriority: Record<string, number> = {
+    LOW: 0,
+    MEDIUM: 0,
+    HIGH: 0,
+    URGENT: 0,
+  };
+
+  let overdueTasks = 0;
+  let upcomingTasks = 0;
+
+  for (const task of tasks) {
+    if (task.status in byStatus) {
+      byStatus[task.status as keyof typeof byStatus] += 1;
+    }
+    if (task.priority in byPriority) {
+      byPriority[task.priority as keyof typeof byPriority] += 1;
+    }
+    if (task.dueDate) {
+      const due = new Date(task.dueDate);
+      const isDone = task.status === "DONE";
+      if (!isDone && due < now) {
+        overdueTasks += 1;
+      }
+      if (!isDone && due >= now && due <= sevenDaysFromNow) {
+        upcomingTasks += 1;
+      }
+    }
+  }
+
+  return {
+    totalTasks: total,
+    byStatus,
+    byPriority,
+    overdueTasks,
+    upcomingTasks,
+  };
+}
+
 export async function getTaskById(userId: string, workspaceId: string, taskId: string) {
   await requirePermission(userId, workspaceId, "workspace:view");
 

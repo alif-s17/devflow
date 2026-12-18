@@ -12,6 +12,7 @@ import {
   createComment,
   getCommentsForTask,
   getActivitiesForTask,
+  getDashboardMetrics,
 } from "./task-service";
 
 export type TaskActionState = {
@@ -228,6 +229,16 @@ export async function getActivitiesAction(workspaceId: string, taskId: string) {
     return { activities };
   } catch {
     return { activities: [], error: "Failed to load activities." };
+  }
+}
+
+export async function getDashboardMetricsAction(workspaceId: string) {
+  try {
+    const session = await requireSession();
+    const metrics = await getDashboardMetrics(session.user.id, workspaceId);
+    return { ok: true, metrics };
+  } catch {
+    return { ok: false, error: "Failed to load dashboard metrics." };
   }
 }
 
