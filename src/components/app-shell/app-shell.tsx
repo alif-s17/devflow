@@ -9,7 +9,17 @@ import { WorkspaceSwitcher } from "@/components/app-shell/workspace-switcher";
 import type { WorkspaceSummary } from "@/modules/workspaces/workspace-service";
 
 type IconName =
-  "board" | "chevron" | "grid" | "list" | "menu" | "plus" | "search" | "settings" | "tasks" | "x";
+  | "analytics"
+  | "board"
+  | "chevron"
+  | "grid"
+  | "list"
+  | "menu"
+  | "plus"
+  | "search"
+  | "settings"
+  | "tasks"
+  | "x";
 
 const navigation = [
   { path: "overview", label: "Overview", icon: "grid" as const },
@@ -17,6 +27,7 @@ const navigation = [
   { path: "my-tasks", label: "My tasks", icon: "tasks" as const },
   { path: "board", label: "Board", icon: "board" as const },
   { path: "list", label: "List", icon: "list" as const },
+  { path: "analytics", label: "Analytics", icon: "analytics" as const },
   { path: "settings", label: "Settings", icon: "settings" as const },
 ];
 
@@ -52,6 +63,15 @@ function Icon({ name }: { name: IconName }) {
       <svg aria-hidden="true" {...common} className="size-[18px]">
         <rect x="4" y="4" width="6" height="16" rx="1" />
         <rect x="14" y="4" width="6" height="10" rx="1" />
+      </svg>
+    );
+  }
+  if (name === "analytics") {
+    return (
+      <svg aria-hidden="true" {...common} className="size-[18px]">
+        <rect x="3" y="3" width="6" height="12" rx="1" />
+        <rect x="10" y="7" width="6" height="8" rx="1" />
+        <rect x="17" y="5" width="6" height="10" rx="1" />
       </svg>
     );
   }
