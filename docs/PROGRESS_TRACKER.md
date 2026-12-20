@@ -1,6 +1,6 @@
 1	# DevFlow — Progress Tracker
 2	
-3	> Last updated: 2026-12-18
+3	> Last updated: 2026-12-20
 4	
 5	**Status:** ⬜ Not started · 🟡 Working · 🔴 Incomplete (blocked, failing or partly done) · ✅ Completed
 6	
@@ -24,7 +24,7 @@
 24	| U9 Real provider    |      4 |     0 |   ⬜   |
 25	| U10 Polish          |      3 |     0 |   ⬜   |
 26	| U11 Release         |      7 |     0 |   ⬜   |
-27	| **Total**           | **70** | **23** |        |
+27	| **Total**           | **70** | **24** |        |
 28	
 29	## U0 — Setup
 30	
@@ -110,7 +110,7 @@
 |---|---|:-:|---|
 | U7.1 | Project progress calculation and tests |   ✅   | `getDashboardMetrics` in `src/modules/tasks/task-service.ts` returns bounded status/priority counts plus overdue/upcoming from one `findMany`/`count` pair; server action `getDashboardMetricsAction` in `task-actions.ts`; `tests/task-dashboard-metrics.test.ts` covers counts, overdue/upcoming rules (ignores DONE, due-date-less tasks) and workspace isolation; committed as 35ffa37 after `pnpm check` and the new tests passed |
 | U7.2 | Counts by status and priority with charts | ✅ | Analytics page renders status and priority bar charts with text summaries; committed as 080e2a9 after lint/typecheck/build/tests passed |
-| U7.3 | Overdue and upcoming tasks | ✅ | |
+| U7.3 | Overdue and upcoming tasks | ✅ | U7.3 is complete with overdue and upcoming tasks page. |
 | U7.4 | My Tasks view | ⬜ | |
 | U7.5 | Basic team workload view | ⬜ | |
 
