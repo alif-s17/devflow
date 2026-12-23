@@ -20,6 +20,7 @@ type IconName =
   | "search"
   | "settings"
   | "tasks"
+  | "workload"
   | "x";
 
 const navigation = [
@@ -30,6 +31,7 @@ const navigation = [
   { path: "list", label: "List", icon: "list" as const },
   { path: "analytics", label: "Analytics", icon: "analytics" as const },
   { path: "overdue", label: "Overdue", icon: "overdue" as const },
+  { path: "workload", label: "Workload", icon: "workload" as const },
   { path: "settings", label: "Settings", icon: "settings" as const },
 ];
 
@@ -82,6 +84,15 @@ function Icon({ name }: { name: IconName }) {
       <svg aria-hidden="true" {...common} className="size-[18px]">
         <circle cx="12" cy="12" r="10" />
         <path d="m9 9 2 2 4-4" />
+      </svg>
+    );
+  }
+  if (name === "workload") {
+    return (
+      <svg aria-hidden="true" {...common} className="size-[18px]">
+        <rect x="5" y="8" width="5" height="12" rx="1" />
+        <rect x="12" y="6" width="5" height="14" rx="1" />
+        <rect x="19" y="10" width="5" height="10" rx="1" />
       </svg>
     );
   }

@@ -288,9 +288,8 @@ export async function getUpcomingTasksAction(
   }
 }
 
-export async function getTasksAction(
+export async function getMyTasksAction(
   workspaceId: string,
-  projectId: string,
   filters?: {
     status?: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
     priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
@@ -302,14 +301,22 @@ export async function getTasksAction(
 ) {
   try {
     const session = await requireSession();
-    const { tasks, total } = await getTasksForProject(
-      session.user.id,
-      workspaceId,
-      projectId,
-      filters,
-    );
+    const { tasks, total } = await getTasksForWorkspace(session.user.id, workspaceId, {
+      ...filters,
+      assigneeId: session.user.id,
+    });
     return { tasks, total };
   } catch {
     return { tasks: [], total: 0, error: "Failed to load tasks." };
+  }
+}
+
+export async function getTeamWorkloadAction(workspaceId: string) {
+  try {
+    const session = await requireSession();
+    const { tasks } = await getTasksForWorkspace(session.user.id, workspaceId, { limit: 500 });
+    return { tasks };
+  } catch {
+    return { tasks: [], error: "Failed to load workload." };
   }
 }

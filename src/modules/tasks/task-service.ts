@@ -216,6 +216,7 @@ export async function getTasksForWorkspace(
     status?: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
     priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
     label?: "FEATURE" | "BUG" | "CHORE" | "DOCS";
+    assigneeId?: string;
     search?: string;
     dueDateFilter?: "overdue" | "upcoming";
     limit?: number;
@@ -233,6 +234,7 @@ export async function getTasksForWorkspace(
     ...(filters?.status && { status: filters.status }),
     ...(filters?.priority && { priority: filters.priority }),
     ...(filters?.label && { label: filters.label }),
+    ...(filters?.assigneeId && { assigneeId: filters.assigneeId }),
     ...(filters?.search && {
       OR: [{ title: { contains: filters.search } }, { description: { contains: filters.search } }],
     }),
