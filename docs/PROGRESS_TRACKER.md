@@ -6,7 +6,7 @@
 6	
 7	Mark ✅ only when the code is committed and the relevant checks passed.
 8	
-9	**Current unit:** U7 · **Next task:** U7.4
+9	**Current unit:** U8 · **Next task:** U8.6
 10	
 11	## Summary
 12	
@@ -20,7 +20,7 @@
 20	| U5 Projects & tasks |      8 |     8 |   ✅   |
 21	| U6 Kanban           |      6 |     6 |   ✅   |
 22	| U7 Dashboard        |      5 |     3 |   ⬜   |
-23	| U8 AI foundation    |      7 |     0 |   ⬜   |
+23	| U8 AI foundation    |      7 |     5 |   🟡   |
 24	| U9 Real provider    |      4 |     0 |   ⬜   |
 25	| U10 Polish          |      3 |     0 |   ⬜   |
 26	| U11 Release         |      7 |     0 |   ⬜   |
@@ -117,11 +117,11 @@
 ## U8 — AI foundation
 | ID | Task | Status | Notes |
 |---|---|:-:|---|
-| U8.1 | `LlmProvider` interface and config | ⬜ | |
-| U8.2 | Mock provider and disabled state | ⬜ | |
-| U8.3 | Zod output schemas | ⬜ | |
-| U8.4 | Milestone, AiRun, AiProposal models | ⬜ | Also adds Task.milestoneId |
-| U8.5 | Timeouts, retries, errors, usage logging | ⬜ | |
+| U8.1 | `LlmProvider` interface and config | ✅ | `LlmProvider` interface, `createLlmProvider`, `withTimeoutAndRetry`, `classifyError`, `AiCallMetadata` in `src/modules/ai/llm-provider.ts` |
+| U8.2 | Mock provider and disabled state | ✅ | `MockLlmProvider` in `src/modules/ai/mock-provider.ts` |
+| U8.3 | Zod output schemas | ✅ | `output-schemas.ts` with TaskProposal, MilestonePrediction, RiskAssessment, AiRun, AiProposal schemas and `validateAiOutput` |
+| U8.4 | Milestone, AiRun, AiProposal models | ✅ | Added Milestone, AiRun, AiProposal models; Task.milestoneId; migration 20261223031033_add_ai_models |
+| U8.5 | Timeouts, retries, errors, usage logging | ✅ | `withTimeoutAndRetry` utility, `classifyError`, `AiCallMetadata`, updated `MockLlmProvider.complete()` with timeout+retry and metadata capture |
 | U8.6 | Breakdown form and editable proposal UI | ⬜ | |
 | U8.7 | Approval with re-authorization and tests | ⬜ | |
 

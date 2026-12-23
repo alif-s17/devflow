@@ -16,7 +16,10 @@ before reading or changing tenant data.
 | `WorkspaceMember` | User membership and role | Composite primary key on `(workspaceId, userId)`; role defaults to `MEMBER` |
 | `Invitation` | One-time workspace join link | Stores only a SHA-256 token hash; role, expiry and used timestamp are recorded |
 | `Project` | Workspace-scoped work container | Status defaults to `ACTIVE`; creator is retained with `Restrict` deletion |
-| `Task` | Project work item | Status defaults to `TODO`; priority defaults to `MEDIUM`; optional assignee and parent |
+| `Task` | Project work item | Status defaults to `TODO`; priority defaults to `MEDIUM`; optional assignee, parent and milestone |
+| `Milestone` | Project milestone | Ordered by position; cascades when project deleted |
+| `AiRun` | AI execution record | Tracks workspace, user, type, status, model, tokens, latency; no prompt text stored |
+| `AiProposal` | AI-generated proposal | Links to AiRun and Project; status pending/approved/rejected |
 
 The `Role` enum is `OWNER`, `ADMIN`, `MEMBER`, or `VIEWER`. Task statuses are
 `BACKLOG`, `TODO`, `IN_PROGRESS`, `IN_REVIEW`, and `DONE`; priorities are `LOW`,
