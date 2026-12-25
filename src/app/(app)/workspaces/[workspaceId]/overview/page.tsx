@@ -2,8 +2,9 @@
 
 import React from "react";
 import { usePathname } from "next/navigation";
-import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState } from "@/components/ui";
+import { Card, CardContent, CardHeader, CardTitle, EmptyState } from "@/components/ui";
 import { getDashboardMetricsAction } from "@/modules/tasks/task-actions";
+import { cn } from "@/lib/utils";
 
 export default function WorkspaceOverviewPage() {
   const pathname = usePathname();
@@ -36,26 +37,109 @@ export default function WorkspaceOverviewPage() {
     loadMetrics();
   }, [workspaceId]);
 
+  // UI_CONTEXT.md: Balanced expression level — soft depth, bento layout, small accents
+  // Color tokens: --primary #4F46E5/#8B85F6, --success, --warning, --danger, --ai #7C3AED/#B794F6
+  // Typography: Geist/Inter, scale 12–64px, weights 400/500/600
+  // 4px grid, radius 14 for cards, motion 150–250ms with prefers-reduced-motion respect
+
+  const statusLabels: Record<string, string> = {
+    BACKLOG: "Backlog",
+    TODO: "To do",
+    IN_PROGRESS: "In progress",
+    IN_REVIEW: "In review",
+    DONE: "Done",
+  };
+
+  const statusBg: Record<string, string> = {
+    BACKLOG: "bg-background",
+    TODO: "bg-primary/10",
+    IN_PROGRESS: "bg-primary/10",
+    IN_REVIEW: "bg-warning/10",
+    DONE: "bg-success/10",
+  };
+
+  const statusText: Record<string, string> = {
+    BACKLOG: "text-muted-foreground",
+    TODO: "text-primary",
+    IN_PROGRESS: "text-primary",
+    IN_REVIEW: "text-warning",
+    DONE: "text-success",
+  };
+
+  const priorityLabels: Record<string, string> = {
+    LOW: "Low",
+    MEDIUM: "Medium",
+    HIGH: "High",
+    URGENT: "Urgent",
+  };
+
+  const priorityBg: Record<string, string> = {
+    LOW: "bg-background",
+    MEDIUM: "bg-primary/10",
+    HIGH: "bg-warning/10",
+    URGENT: "bg-error/10",
+  };
+
+  const priorityText: Record<string, string> = {
+    LOW: "text-muted-foreground",
+    MEDIUM: "text-primary",
+    HIGH: "text-warning",
+    URGENT: "text-error",
+  };
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const barAnimation = reducedMotion
+    ? "transition-colors"
+    : "transition-[transform_150ms ease-out]";
+
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl p-6 sm:p-8">
-        <p className="text-primary">Loading dashboard metrics...</p>
+      <div className="mx-auto max-w-6xl p-6 sm:p-8 lg:p-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <Card className="col-span-2 sm:col-span-2 lg:col-span-3 xl:col-span-4 p-6 sm:p-8 lg:p-8 border bg-background/50">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xl">
+                <span className="text-primary">Loading dashboard metrics...</span>
+              </CardTitle>
+            </CardHeader>
+          </Card>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="mx-auto max-w-6xl p-6 sm:p-8">
-        <p className="text-error">{error}</p>
+      <div className="mx-auto max-w-6xl p-6 sm:p-8 lg:p-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <Card className="col-span-2 sm:col-span-2 lg:col-span-3 xl:col-span-4 p-6 sm:p-8 lg:p-8 border bg-background/50">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xl">
+                <span className="text-error">Error</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-error">{error}</p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
 
   if (!metrics) {
     return (
-      <div className="mx-auto max-w-6xl p-6 sm:p-8">
-        <p className="text-primary">No metrics available</p>
+      <div className="mx-auto max-w-6xl p-6 sm:p-8 lg:p-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <Card className="col-span-2 sm:col-span-2 lg:col-span-3 xl:col-span-4 p-6 sm:p-8 lg:p-8 border bg-background/50">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xl">
+                <span className="text-muted-foreground">No metrics available</span>
+              </CardTitle>
+            </CardHeader>
+          </Card>
+        </div>
       </div>
     );
   }
@@ -63,10 +147,10 @@ export default function WorkspaceOverviewPage() {
   const { totalTasks, byStatus, byPriority, overdueTasks, upcomingTasks } = metrics;
 
   return (
-    <div className="mx-auto max-w-6xl p-6 sm:p-8">
+    <div className="mx-auto max-w-6xl p-6 sm:p-8 lg:p-8">
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {/* My tasks tile - large */}
-        <Card className="col-span-2 sm:col-span-2 lg:col-span-3 xl:col-span-4">
+        <Card className="col-span-2 sm:col-span-2 lg:col-span-3 xl:col-span-4 p-6 sm:p-8 lg:p-8 border bg-background radius-14 shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-xl">
               <span className="text-primary">My tasks</span>
@@ -91,86 +175,60 @@ export default function WorkspaceOverviewPage() {
         </Card>
 
         {/* Status breakdown */}
-        {Object.entries(byStatus).map(([status, count]) => {
-          const statusLabels: Record<string, string> = {
-            BACKLOG: "Backlog",
-            TODO: "To do",
-            IN_PROGRESS: "In progress",
-            IN_REVIEW: "In review",
-            DONE: "Done",
-          };
-          const statusColors: Record<string, string> = {
-            BACKLOG: "text-muted-foreground",
-            TODO: "text-primary",
-            IN_PROGRESS: "text-primary",
-            IN_REVIEW: "text-warning",
-            DONE: "text-success",
-          };
-
-          return (
-            <Card key={status} className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1">
-              <CardHeader className="pb-1">
-                <CardTitle className={statusColors[status]}>
-                  {statusLabels[status]} <span className="text-xs ml-1">({count})</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="h-4 w-full rounded-full bg-border">
-                  <div
-                    className={`h-full rounded-full transition-colors ${statusColors[status]}`}
-                    style={{ width: count > 0 ? `${(count / totalTasks) * 100}%` : "0%" }}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+        {Object.entries(byStatus).map(([status, count]) => (
+          <Card
+            key={status}
+            className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50 radius-14"
+          >
+            <CardHeader className="pb-2">
+              <CardTitle className={statusText[status]} className="text-xs">
+                {statusLabels[status]} <span className="ml-1">{count}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-2 w-full rounded-full bg-border overflow-hidden" style={{ height: "2rem" }}>
+                <div
+                  className={`h-full rounded-full transition-colors ${statusText[status]} ${barAnimation}`}
+                  style={{ width: count > 0 ? `${(count / totalTasks) * 100}%` : "0%" }}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
 
         {/* Priority breakdown */}
-        {Object.entries(byPriority).map(([priority, count]) => {
-          const priorityLabels: Record<string, string> = {
-            LOW: "Low",
-            MEDIUM: "Medium",
-            HIGH: "High",
-            URGENT: "Urgent",
-          };
-          const priorityColors: Record<string, string> = {
-            LOW: "text-muted-foreground",
-            MEDIUM: "text-primary",
-            HIGH: "text-warning",
-            URGENT: "text-error",
-          };
-
-          return (
-            <Card key={priority} className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1">
-              <CardHeader className="pb-1">
-                <CardTitle className={priorityColors[priority]}>
-                  {priorityLabels[priority]} <span className="text-xs ml-1">({count})</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="h-4 w-full rounded-full bg-border">
-                  <div
-                    className={`h-full rounded-full transition-colors ${priorityColors[priority]}`}
-                    style={{ width: count > 0 ? `${(count / totalTasks) * 100}%` : "0%" }}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+        {Object.entries(byPriority).map(([priority, count]) => (
+          <Card
+            key={priority}
+            className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50 radius-14"
+          >
+            <CardHeader className="pb-2">
+              <CardTitle className={priorityText[priority]} className="text-xs">
+                {priorityLabels[priority]} <span className="ml-1">{count}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-2 w-full rounded-full bg-border overflow-hidden" style={{ height: "2rem" }}>
+                <div
+                  className={`h-full rounded-full transition-colors ${priorityText[priority]} ${barAnimation}`}
+                  style={{ width: count > 0 ? `${(count / totalTasks) * 100}%` : "0%" }}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
 
         {/* Overdue */}
-        <Card className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1">
-          <CardHeader className="pb-1">
-            <CardTitle className="text-error">
-              Overdue <span className="text-xs ml-1">({overdueTasks})</span>
+        <Card className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50 radius-14">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-error text-xs">
+              Overdue <span className="ml-1">{overdueTasks}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-4 w-full rounded-full bg-border">
+            <div className="h-2 w-full rounded-full bg-border overflow-hidden" style={{ height: "2rem" }}>
               <div
-                className="h-full rounded-full transition-colors text-error"
+                className={`h-full rounded-full transition-colors text-error ${barAnimation}`}
                 style={{ width: overdueTasks > 0 ? `${(overdueTasks / totalTasks) * 100}%` : "0%" }}
               />
             </div>
@@ -178,16 +236,16 @@ export default function WorkspaceOverviewPage() {
         </Card>
 
         {/* Upcoming */}
-        <Card className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1">
-          <CardHeader className="pb-1">
-            <CardTitle className="text-warning">
-              Upcoming <span className="text-xs ml-1">({upcomingTasks})</span>
+        <Card className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50 radius-14">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-warning text-xs">
+              Upcoming <span className="ml-1">{upcomingTasks}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-4 w-full rounded-full bg-border">
+            <div className="h-2 w-full rounded-full bg-border overflow-hidden" style={{ height: "2rem" }}>
               <div
-                className="h-full rounded-full transition-colors text-warning"
+                className={`h-full rounded-full transition-colors text-warning ${barAnimation}`}
                 style={{
                   width: upcomingTasks > 0 ? `${(upcomingTasks / totalTasks) * 100}%` : "0%",
                 }}
