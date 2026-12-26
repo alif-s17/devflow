@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 export default function WorkspaceOverviewPage() {
   const pathname = usePathname();
-  const workspaceId = pathname.split("/").at(3) ?? "";
+  const workspaceId = pathname.split("/").at(2) ?? "";
 
   const [metrics, setMetrics] = React.useState<{
     totalTasks: number;

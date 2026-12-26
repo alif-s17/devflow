@@ -79,7 +79,7 @@ function memberLoad(tasks: TaskSummary[]): AssigneeLoad[] {
 
 export default function WorkloadPage() {
   const pathname = usePathname();
-  const workspaceId = pathname.split("/").at(3) ?? "";
+  const workspaceId = pathname.split("/").at(2) ?? "";
 
   const [tasks, setTasks] = React.useState<TaskSummary[]>([]);
   const [loading, setLoading] = React.useState(true);

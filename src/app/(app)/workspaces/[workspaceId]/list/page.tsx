@@ -153,7 +153,7 @@ function LabelBadge({ label }: { label: string }) {
 
 export default function ListPage() {
   const pathname = usePathname();
-  const workspaceId = pathname.split("/").at(3) ?? "";
+  const workspaceId = pathname.split("/").at(2) ?? "";
 
   const [filters, setFilters] = React.useState<ListFilters>({});
 

@@ -142,7 +142,7 @@ const priorityText: Record<string, string> = {
 
 export default function BoardPage() {
   const pathname = usePathname();
-  const workspaceId = pathname.split("/").at(3) ?? "";
+  const workspaceId = pathname.split("/").at(2) ?? "";
 
   const [filters, setFilters] = useState<BoardFilters>({});
   const [tasks, setTasks] = useState<TaskSummary[]>([]);
