@@ -168,6 +168,8 @@ function getPageLabel(pathname: string): string {
   if (PAGE_LABELS[last]) return PAGE_LABELS[last];
   return segments.includes("projects") && segments.length > 3 ? "Project" : "Overview";
 }
+
+function Sidebar({
   onClose,
   currentPath,
   workspacePath,
