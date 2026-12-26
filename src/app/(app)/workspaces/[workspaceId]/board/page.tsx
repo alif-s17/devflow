@@ -148,8 +148,7 @@ export default function BoardPage() {
   const [tasks, setTasks] = useState<TaskSummary[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [draggedId, setDraggedId] = useState<string | null>(null);
-
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   const barAnimation = reducedMotion
     ? "transition-colors"
@@ -245,6 +244,10 @@ export default function BoardPage() {
     }
     loadTasks();
   }, [workspaceId, filters]);
+
+  useEffect(() => {
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
 
   const draggedTask = draggedId ? tasks.find((t) => t.id === draggedId) : undefined;
 

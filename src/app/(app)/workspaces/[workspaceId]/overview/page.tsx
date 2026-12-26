@@ -19,6 +19,7 @@ export default function WorkspaceOverviewPage() {
   } | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
+  const [reducedMotion, setReducedMotion] = React.useState(false);
 
   React.useEffect(() => {
     async function loadMetrics() {
@@ -36,6 +37,10 @@ export default function WorkspaceOverviewPage() {
     }
     loadMetrics();
   }, [workspaceId]);
+
+  React.useEffect(() => {
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
 
   // UI_CONTEXT.md: Balanced expression level — soft depth, bento layout, small accents
   // Color tokens: --primary #4F46E5/#8B85F6, --success, --warning, --danger, --ai #7C3AED/#B794F6
@@ -86,8 +91,6 @@ export default function WorkspaceOverviewPage() {
     HIGH: "text-warning",
     URGENT: "text-danger",
   };
-
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const barAnimation = reducedMotion
     ? "transition-colors"
