@@ -71,6 +71,13 @@ const priorityText: Record<string, string> = {
   URGENT: "text-error",
 };
 
+const labelLabels: Record<string, string> = {
+  FEATURE: "Feature",
+  BUG: "Bug",
+  CHORE: "Chore",
+  DOCS: "Docs",
+};
+
 const columns = [
   { key: "title", header: "Task" },
   { key: "status", header: "Status" },
@@ -132,13 +139,6 @@ function LabelBadge({ label }: { label: string }) {
     </Badge>
   );
 }
-
-const labelLabels: Record<string, string> = {
-  FEATURE: "Feature",
-  BUG: "Bug",
-  CHORE: "Chore",
-  DOCS: "Docs",
-};
 
 export default function ListPage() {
   const pathname = usePathname();
