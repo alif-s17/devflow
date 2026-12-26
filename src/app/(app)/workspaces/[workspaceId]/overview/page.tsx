@@ -2,7 +2,7 @@
 
 import React from "react";
 import { usePathname } from "next/navigation";
-import { Card, CardContent, CardHeader, CardTitle, EmptyState } from "@/components/ui";
+import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState } from "@/components/ui";
 import { getDashboardMetricsAction } from "@/modules/tasks/task-actions";
 import { cn } from "@/lib/utils";
 
@@ -77,14 +77,14 @@ export default function WorkspaceOverviewPage() {
     LOW: "bg-background",
     MEDIUM: "bg-primary/10",
     HIGH: "bg-warning/10",
-    URGENT: "bg-error/10",
+    URGENT: "bg-danger/10",
   };
 
   const priorityText: Record<string, string> = {
     LOW: "text-muted-foreground",
     MEDIUM: "text-primary",
     HIGH: "text-warning",
-    URGENT: "text-error",
+    URGENT: "text-danger",
   };
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -116,11 +116,11 @@ export default function WorkspaceOverviewPage() {
           <Card className="col-span-2 sm:col-span-2 lg:col-span-3 xl:col-span-4 p-6 sm:p-8 lg:p-8 border bg-background/50">
             <CardHeader className="pb-2">
               <CardTitle className="text-xl">
-                <span className="text-error">Error</span>
+                <span className="text-danger">Error</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-error">{error}</p>
+              <p className="text-danger">{error}</p>
             </CardContent>
           </Card>
         </div>
@@ -150,7 +150,7 @@ export default function WorkspaceOverviewPage() {
     <div className="mx-auto max-w-6xl p-6 sm:p-8 lg:p-8">
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {/* My tasks tile - large */}
-        <Card className="col-span-2 sm:col-span-2 lg:col-span-3 xl:col-span-4 p-6 sm:p-8 lg:p-8 border bg-background radius-14 shadow-sm">
+        <Card className="col-span-2 sm:col-span-2 lg:col-span-3 xl:col-span-4 p-6 sm:p-8 lg:p-8 border bg-background shadow-sm">
           <CardHeader className="pb-2">
             <CardTitle className="text-xl">
               <span className="text-primary">My tasks</span>
@@ -178,15 +178,18 @@ export default function WorkspaceOverviewPage() {
         {Object.entries(byStatus).map(([status, count]) => (
           <Card
             key={status}
-            className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50 radius-14"
+            className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50"
           >
             <CardHeader className="pb-2">
-              <CardTitle className={statusText[status]} className="text-xs">
+              <CardTitle className={cn(statusText[status], "text-xs")}>
                 {statusLabels[status]} <span className="ml-1">{count}</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="h-2 w-full rounded-full bg-border overflow-hidden" style={{ height: "2rem" }}>
+              <div
+                className="h-2 w-full rounded-full bg-border overflow-hidden"
+                style={{ height: "2rem" }}
+              >
                 <div
                   className={`h-full rounded-full transition-colors ${statusText[status]} ${barAnimation}`}
                   style={{ width: count > 0 ? `${(count / totalTasks) * 100}%` : "0%" }}
@@ -200,15 +203,18 @@ export default function WorkspaceOverviewPage() {
         {Object.entries(byPriority).map(([priority, count]) => (
           <Card
             key={priority}
-            className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50 radius-14"
+            className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50"
           >
             <CardHeader className="pb-2">
-              <CardTitle className={priorityText[priority]} className="text-xs">
+              <CardTitle className={cn(priorityText[priority], "text-xs")}>
                 {priorityLabels[priority]} <span className="ml-1">{count}</span>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="h-2 w-full rounded-full bg-border overflow-hidden" style={{ height: "2rem" }}>
+              <div
+                className="h-2 w-full rounded-full bg-border overflow-hidden"
+                style={{ height: "2rem" }}
+              >
                 <div
                   className={`h-full rounded-full transition-colors ${priorityText[priority]} ${barAnimation}`}
                   style={{ width: count > 0 ? `${(count / totalTasks) * 100}%` : "0%" }}
@@ -219,16 +225,19 @@ export default function WorkspaceOverviewPage() {
         ))}
 
         {/* Overdue */}
-        <Card className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50 radius-14">
+        <Card className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50">
           <CardHeader className="pb-2">
-            <CardTitle className="text-error text-xs">
+            <CardTitle className="text-danger text-xs">
               Overdue <span className="ml-1">{overdueTasks}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-2 w-full rounded-full bg-border overflow-hidden" style={{ height: "2rem" }}>
+            <div
+              className="h-2 w-full rounded-full bg-border overflow-hidden"
+              style={{ height: "2rem" }}
+            >
               <div
-                className={`h-full rounded-full transition-colors text-error ${barAnimation}`}
+                className={`h-full rounded-full transition-colors text-danger ${barAnimation}`}
                 style={{ width: overdueTasks > 0 ? `${(overdueTasks / totalTasks) * 100}%` : "0%" }}
               />
             </div>
@@ -236,14 +245,17 @@ export default function WorkspaceOverviewPage() {
         </Card>
 
         {/* Upcoming */}
-        <Card className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50 radius-14">
+        <Card className="col-span-1 sm:col-span-1 lg:col-span-1 xl:col-span-1 p-4 sm:p-4 lg:p-4 xl:p-4 border bg-background/50">
           <CardHeader className="pb-2">
             <CardTitle className="text-warning text-xs">
               Upcoming <span className="ml-1">{upcomingTasks}</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-2 w-full rounded-full bg-border overflow-hidden" style={{ height: "2rem" }}>
+            <div
+              className="h-2 w-full rounded-full bg-border overflow-hidden"
+              style={{ height: "2rem" }}
+            >
               <div
                 className={`h-full rounded-full transition-colors text-warning ${barAnimation}`}
                 style={{

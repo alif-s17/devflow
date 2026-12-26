@@ -158,3 +158,6 @@
 ## Known issues
 None recorded.
 
+### Recent frontend polish (not yet committed)
+- Removed invalid `radius-14` classes from overview page cards; replaced `bg-error`/`text-error` with `bg-danger`/`text-danger` across overview, list, and board pages; fixed duplicate `className` on CardTitle and missing `Button` import in overview page. Lint passes (0 errors); remaining `pnpm check` failures (prettier on unrelated files, typecheck missing-table-module errors) are pre-existing and out of scope for this task.
+

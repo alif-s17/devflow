@@ -130,14 +130,14 @@ const priorityBg: Record<string, string> = {
   LOW: "bg-background",
   MEDIUM: "bg-primary/10",
   HIGH: "bg-warning/10",
-  URGENT: "bg-error/10",
+  URGENT: "bg-danger/10",
 };
 
 const priorityText: Record<string, string> = {
   LOW: "text-muted-foreground",
   MEDIUM: "text-primary",
   HIGH: "text-warning",
-  URGENT: "text-error",
+  URGENT: "text-danger",
 };
 
 export default function BoardPage() {
@@ -267,13 +267,7 @@ export default function BoardPage() {
           value={filters.status ?? ""}
           onValueChange={(val) =>
             handleFilterChange({
-              status:
-                val as
-                  | "BACKLOG"
-                  | "TODO"
-                  | "IN_PROGRESS"
-                  | "IN_REVIEW"
-                  | "DONE",
+              status: val as "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE",
             })
           }
           className="w-full lg:w-auto"
@@ -294,8 +288,7 @@ export default function BoardPage() {
           value={filters.priority ?? ""}
           onValueChange={(val) =>
             handleFilterChange({
-              priority:
-                val as "LOW" | "MEDIUM" | "HIGH" | "URGENT",
+              priority: val as "LOW" | "MEDIUM" | "HIGH" | "URGENT",
             })
           }
           className="w-full lg:w-auto"
@@ -351,9 +344,7 @@ export default function BoardPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {columns.map((column) => (
             <div key={column.id} className="group">
-              <h2
-                className={`text-sm font-medium ${statusText[column.id]} mb-2`}
-              >
+              <h2 className={`text-sm font-medium ${statusText[column.id]} mb-2`}>
                 {column.title}
               </h2>
               <SortableContext

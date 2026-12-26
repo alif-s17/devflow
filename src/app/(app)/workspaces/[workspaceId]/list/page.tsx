@@ -13,7 +13,14 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableRow, TableHeader, TableBody, TableCell, TableHead } from "@/components/ui/table";
+import {
+  Table,
+  TableRow,
+  TableHeader,
+  TableBody,
+  TableCell,
+  TableHead,
+} from "@/components/ui/table";
 import { getTasksWorkspaceAction } from "@/modules/tasks/task-actions";
 import type { TaskSummary } from "@/modules/tasks/task-service";
 
@@ -61,14 +68,14 @@ const priorityBg: Record<string, string> = {
   LOW: "bg-background",
   MEDIUM: "bg-primary/10",
   HIGH: "bg-warning/10",
-  URGENT: "bg-error/10",
+  URGENT: "bg-danger/10",
 };
 
 const priorityText: Record<string, string> = {
   LOW: "text-muted-foreground",
   MEDIUM: "text-primary",
   HIGH: "text-warning",
-  URGENT: "text-error",
+  URGENT: "text-danger",
 };
 
 const labelLabels: Record<string, string> = {
@@ -120,20 +127,24 @@ function PriorityBadge({ priority }: { priority: string }) {
 function LabelBadge({ label }: { label: string }) {
   const labelBg: Record<string, string> = {
     FEATURE: "bg-primary/10",
-    BUG: "bg-error/10",
+    BUG: "bg-danger/10",
     CHORE: "bg-warning/10",
     DOCS: "bg-primary/10",
   };
   const labelText: Record<string, string> = {
     FEATURE: "text-primary",
-    BUG: "text-error",
+    BUG: "text-danger",
     CHORE: "text-warning",
     DOCS: "text-primary",
   };
   return (
     <Badge
       variant="outline"
-      className={cn("text-xs", labelBg[label] ?? "bg-primary/10", labelText[label] ?? "text-primary")}
+      className={cn(
+        "text-xs",
+        labelBg[label] ?? "bg-primary/10",
+        labelText[label] ?? "text-primary",
+      )}
     >
       {labelLabels[label] ?? label}
     </Badge>
@@ -184,13 +195,7 @@ export default function ListPage() {
             value={filters.status ?? ""}
             onValueChange={(val) =>
               handleFilterChange({
-                status:
-                  val as
-                    | "BACKLOG"
-                    | "TODO"
-                    | "IN_PROGRESS"
-                    | "IN_REVIEW"
-                    | "DONE",
+                status: val as "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE",
               })
             }
             className="w-full lg:w-auto"
@@ -212,8 +217,7 @@ export default function ListPage() {
             value={filters.priority ?? ""}
             onValueChange={(val) =>
               handleFilterChange({
-                priority:
-                  val as "LOW" | "MEDIUM" | "HIGH" | "URGENT",
+                priority: val as "LOW" | "MEDIUM" | "HIGH" | "URGENT",
               })
             }
             className="w-full lg:w-auto"
@@ -280,9 +284,7 @@ export default function ListPage() {
             <TableHead>
               {columns.map((col) => (
                 <TableRow key={col.key}>
-                  <TableHead className="text-left">
-                    {col.header}
-                  </TableHead>
+                  <TableHead className="text-left">{col.header}</TableHead>
                 </TableRow>
               ))}
             </TableHead>
@@ -290,9 +292,7 @@ export default function ListPage() {
               {tasks.map((task) => (
                 <TableRow key={task.id} className="hover:bg-primary/5 transition-colors">
                   <TableCell className="font-medium">
-                    <div className="line-clamp-1">
-                      {task.title}
-                    </div>
+                    <div className="line-clamp-1">{task.title}</div>
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={task.status} />
@@ -304,19 +304,20 @@ export default function ListPage() {
                     <LabelBadge label={task.label ?? "FEATURE"} />
                   </TableCell>
                   <TableCell>
-                    {task.assignee
-                      ? (
-                        <Badge variant="outline" className="text-xs">
-                          {task.assignee.name ?? "Unassigned"}
-                        </Badge>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">Unassigned</span>
-                      )}
+                    {task.assignee ? (
+                      <Badge variant="outline" className="text-xs">
+                        {task.assignee.name ?? "Unassigned"}
+                      </Badge>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Unassigned</span>
+                    )}
                   </TableCell>
                   <TableCell>
-                    {task.dueDate
-                      ? new Date(task.dueDate).toLocaleDateString()
-                      : <span className="text-xs text-muted-foreground">—</span>}
+                    {task.dueDate ? (
+                      new Date(task.dueDate).toLocaleDateString()
+                    ) : (
+                      <span className="text-xs text-muted-foreground">—</span>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
