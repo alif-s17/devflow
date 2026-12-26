@@ -128,7 +128,7 @@
 ## U9 — Real provider
 | ID | Task | Status | Notes |
 |---|---|:-:|---|
-| U9.1 | Anthropic adapter | ⬜ | |
+| U9.1 | Anthropic adapter | ✅ | Implemented fetch-based AnthropicLlmProvider, wired through createLlmProvider; generateTaskBreakdown switched to real provider keyed by ANTHROPIC_API_KEY |
 | U9.2 | Server-only key and model configuration | ⬜ | |
 | U9.3 | Provider failure tests | ⬜ | |
 | U9.4 | Small evaluation set and known limitations | ⬜ | |
