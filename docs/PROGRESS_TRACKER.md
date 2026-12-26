@@ -21,7 +21,7 @@
 21	| U6 Kanban           |      6 |     6 |   ✅   |
 22	| U7 Dashboard        |      5 |     5 |   ✅   |
 23	| U8 AI foundation    |      7 |     7 |   ✅   |
-24	| U9 Real provider    |      4 |     0 |   ⬜   |
+24	| U9 Real provider    |      4 |     1 |   🟡   |
 25	| U10 Polish          |      3 |     0 |   ⬜   |
 26	| U11 Release         |      7 |     0 |   ⬜   |
 27	| **Total**           | **70** | **26** |        |

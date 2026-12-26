@@ -1,5 +1,7 @@
 "use service";
 
+import { AnthropicLlmProvider } from "./anthropic-provider";
+
 export type LlmModel = "claude-3-opus-5-5" | "claude-3-sonnet-5-5" | "claude-3-haiku-5-5";
 
 export type LlmTemperature = 0 | 0.2 | 0.5 | 0.8 | 1;
@@ -29,7 +31,7 @@ export function createLlmProvider(
 ): LlmProvider {
   switch (name) {
     case LlmProviderName.Anthropic:
-      throw new Error("Anthropic provider adapter not yet implemented (see U9.1)");
+      return new AnthropicLlmProvider(defaultModel, 0.2, apiKey);
     default:
       throw new Error(`Unknown LLM provider: ${name}`);
   }
