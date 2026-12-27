@@ -11,7 +11,7 @@ import { ProjectForm } from "@/components/projects/project-form";
 
 export default function ProjectsPage() {
   const pathname = usePathname();
-  const workspaceId = pathname.split("/").at(3);
+  const workspaceId = pathname.split("/").at(2);
 
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [loading, setLoading] = useState(true);

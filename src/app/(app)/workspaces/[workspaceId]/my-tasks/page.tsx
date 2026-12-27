@@ -125,7 +125,7 @@ function TaskRow({ task }: { task: TaskSummary }) {
 
 export default function MyTasksPage() {
   const pathname = usePathname();
-  const workspaceId = pathname.split("/").at(3) ?? "";
+  const workspaceId = pathname.split("/").at(2) ?? "";
 
   const [filters, setFilters] = React.useState<MyTasksFilters>({});
   const [tasks, setTasks] = React.useState<TaskSummary[]>([]);

@@ -91,7 +91,7 @@ function ChartCard({
 
 export default function WorkspaceAnalyticsPage() {
   const pathname = usePathname();
-  const workspaceId = pathname.split("/").at(3) ?? "";
+  const workspaceId = pathname.split("/").at(2) ?? "";
 
   const [metrics, setMetrics] = React.useState<Metrics | null>(null);
   const [loading, setLoading] = React.useState(true);

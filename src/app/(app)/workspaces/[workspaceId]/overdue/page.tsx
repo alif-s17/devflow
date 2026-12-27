@@ -125,7 +125,7 @@ function TaskRow({ task }: { task: TaskSummary }) {
 
 export default function OverduePage() {
   const pathname = usePathname();
-  const workspaceId = pathname.split("/").at(3) ?? "";
+  const workspaceId = pathname.split("/").at(2) ?? "";
 
   const [activeTab, setActiveTab] = React.useState<"overdue" | "upcoming">("overdue");
   const [filters, setFilters] = React.useState<TaskFilters>({});

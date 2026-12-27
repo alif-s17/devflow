@@ -149,6 +149,26 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
+const PAGE_LABELS: Record<string, string> = {
+  overview: "Overview",
+  projects: "Projects",
+  "my-tasks": "My tasks",
+  board: "Board",
+  list: "List",
+  analytics: "Analytics",
+  overdue: "Overdue & upcoming",
+  workload: "Workload",
+  settings: "Settings",
+  "ai-breakdown": "AI breakdown",
+};
+
+function getPageLabel(pathname: string): string {
+  const segments = pathname.split("/").filter(Boolean);
+  const last = segments[segments.length - 1] ?? "";
+  if (PAGE_LABELS[last]) return PAGE_LABELS[last];
+  return segments.includes("projects") && segments.length > 3 ? "Project" : "Overview";
+}
+
 function Sidebar({
   onClose,
   currentPath,
@@ -273,7 +293,7 @@ export function AppShell({
                 {workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? "Workspaces"}{" "}
                 /{" "}
               </span>
-              <span className="font-medium text-foreground">Overview</span>
+              <span className="font-medium text-foreground">{getPageLabel(pathname)}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">

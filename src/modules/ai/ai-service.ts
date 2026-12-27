@@ -3,7 +3,7 @@
 import { db } from "@/lib/db";
 import { requirePermission } from "@/modules/auth/require-permission";
 import { createTask } from "@/modules/tasks/task-service";
-import { createMockProvider } from "./mock-provider";
+import { createLlmProvider, LlmProviderName } from "./llm-provider";
 import { validateAiOutput, type TaskProposal } from "./output-schemas";
 
 export type GenerateBreakdownInput = {
@@ -30,7 +30,7 @@ export async function generateTaskBreakdown(
   });
   if (!project) throw new Error("Project not found in workspace");
 
-  const provider = createMockProvider("claude-3-sonnet-5-5", 0.2);
+  const provider = createLlmProvider(LlmProviderName.Anthropic, process.env.ANTHROPIC_API_KEY ?? "");
   const prompt = `Generate a task proposal for: ${input.title}. ${input.description ?? ""}`;
 
   const aiRun = await db.aiRun.create({

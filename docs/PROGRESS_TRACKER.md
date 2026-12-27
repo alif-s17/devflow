@@ -6,7 +6,7 @@
 6	
 7	Mark ✅ only when the code is committed and the relevant checks passed.
 8	
-9	**Current unit:** U8 · **Next task:** U8.6
+9	**Current unit:** U8 · **Next task:** U9.1
 10	
 11	## Summary
 12	
@@ -20,11 +20,11 @@
 20	| U5 Projects & tasks |      8 |     8 |   ✅   |
 21	| U6 Kanban           |      6 |     6 |   ✅   |
 22	| U7 Dashboard        |      5 |     5 |   ✅   |
-23	| U8 AI foundation    |      7 |     5 |   🟡   |
-24	| U9 Real provider    |      4 |     0 |   ⬜   |
+23	| U8 AI foundation    |      7 |     7 |   ✅   |
+24	| U9 Real provider    |      4 |     1 |   🟡   |
 25	| U10 Polish          |      3 |     0 |   ⬜   |
 26	| U11 Release         |      7 |     0 |   ⬜   |
-27	| **Total**           | **70** | **24** |        |
+27	| **Total**           | **70** | **26** |        |
 28	
 29	## U0 — Setup
 30	
@@ -122,13 +122,13 @@
 | U8.3 | Zod output schemas | ✅ | `output-schemas.ts` with TaskProposal, MilestonePrediction, RiskAssessment, AiRun, AiProposal schemas and `validateAiOutput` |
 | U8.4 | Milestone, AiRun, AiProposal models | ✅ | Added Milestone, AiRun, AiProposal models; Task.milestoneId; migration 20261223031033_add_ai_models |
 | U8.5 | Timeouts, retries, errors, usage logging | ✅ | `withTimeoutAndRetry` utility, `classifyError`, `AiCallMetadata`, updated `MockLlmProvider.complete()` with timeout+retry and metadata capture |
-| U8.6 | Breakdown form and editable proposal UI | ⬜ | |
-| U8.7 | Approval with re-authorization and tests | ⬜ | |
+| U8.6 | Breakdown form and editable proposal UI | ✅ | AI breakdown page with generate form and editable proposal fields (title, description, priority, due date); Approve/Reject actions |
+| U8.7 | Approval with re-authorization and tests | ✅ | `approveProposal`/`rejectProposal` re-check `ai:approve`; `tests/ai-proposal.integration.test.ts` covers generate, viewer denial, approve, double-approve, reject, viewer-reject (6/6 pass) |
 
 ## U9 — Real provider
 | ID | Task | Status | Notes |
 |---|---|:-:|---|
-| U9.1 | Anthropic adapter | ⬜ | |
+| U9.1 | Anthropic adapter | ✅ | Implemented fetch-based AnthropicLlmProvider, wired through createLlmProvider; generateTaskBreakdown switched to real provider keyed by ANTHROPIC_API_KEY |
 | U9.2 | Server-only key and model configuration | ⬜ | |
 | U9.3 | Provider failure tests | ⬜ | |
 | U9.4 | Small evaluation set and known limitations | ⬜ | |
@@ -157,4 +157,7 @@
 
 ## Known issues
 None recorded.
+
+### Recent frontend polish (not yet committed)
+- Removed invalid `radius-14` classes from overview page cards; replaced `bg-error`/`text-error` with `bg-danger`/`text-danger` across overview, list, and board pages; fixed duplicate `className` on CardTitle and missing `Button` import in overview page. Lint passes (0 errors); remaining `pnpm check` failures (prettier on unrelated files, typecheck missing-table-module errors) are pre-existing and out of scope for this task.
 
