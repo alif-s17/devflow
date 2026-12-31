@@ -1,6 +1,6 @@
 1	# DevFlow — Progress Tracker
 2	
-3	> Last updated: 2026-12-20
+3	> Last updated: 2026-12-31
 4	
 5	**Status:** ⬜ Not started · 🟡 Working · 🔴 Incomplete (blocked, failing or partly done) · ✅ Completed
 6	
@@ -17,14 +17,14 @@
 17	| U2 Database         |      6 |     4 |   🟢   |
 18	| U3 Auth             |      6 |     3 |   🟢   |
 19	| U4 Workspaces       |      6 |     6 |   ✅   |
-20	| U5 Projects & tasks |      8 |     8 |   ✅   |
-21	| U6 Kanban           |      6 |     6 |   ✅   |
+20	| U5 Projects & tasks |      8 |     7 |   🔴   |
+21	| U6 Kanban           |      6 |     5 |   🔴   |
 22	| U7 Dashboard        |      5 |     5 |   ✅   |
 23	| U8 AI foundation    |      7 |     7 |   ✅   |
 24	| U9 Real provider    |      4 |     1 |   🟡   |
 25	| U10 Polish          |      3 |     0 |   ⬜   |
 26	| U11 Release         |      7 |     0 |   ⬜   |
-27	| **Total**           | **70** | **26** |        |
+27	| **Total**           | **70** | **24** |        |
 28	
 29	## U0 — Setup
 30	
@@ -91,7 +91,7 @@
 91	| U5.4 | Status, priority, due date, assignee      |   ✅   | Status, priority, dueDate, and assigneeId fields implemented across task-form, task-actions, and task-service |
 92	| U5.5 | Labels and one-level subtasks             |   ✅   | TaskLabel enum in schema; label field in form and actions; parentId subtask relation in Task model |
 93	| U5.6 | Task drawer                               |   ✅   | TaskDrawer component added for viewing task details in a dialog |
-94	| U5.7 | Search, filters, pagination               |   ✅   | Search, filters, and pagination implemented; useEffect re-fetch on filter change; task count displays added |
+94	| U5.7 | Search, filters, pagination               |   🔴   | List task state and semantic table primitives fixed locally; list filter classes moved to SelectTrigger. Targeted lint/format and typecheck pass; awaiting commit and a successful project build. |
 95	| U5.8 | Validation, permission and UI state tests |   ✅   | Validation and permission checks wired; integration test failures are database-credential issues, not code issues |
 96	
 97	## U6 — Kanban and collaboration
@@ -99,7 +99,7 @@
 99	| ID   | Task                                          | Status | Notes                                     |
 100	| ---- | --------------------------------------------- | :----: | ----------------------------------------- |
 101	| U6.1 | Board columns and task cards                  |   ✅   | Five Kanban columns with status/priority filters and search; cards show status and priority tags; workspace-wide query via new getTasksForWorkspace (fixes empty-projectId load bug in board and list pages); committed as d36e508 after pnpm check passed |
-102	| U6.2 | dnd-kit drag with keyboard alternative        |   ✅   | PointerSensor (8px distance) + KeyboardSensor with sortableKeyboardCoordinates; same-column reorder and cross-column move with status change; DragOverlay renders real dragged task data; committed as 40732d1 after pnpm check passed |
+102	| U6.2 | dnd-kit drag with keyboard alternative        |   🔴   | Added SortableTaskCardProps and moved board filter classes to SelectTrigger; reduced-motion subscription now passes targeted lint. Targeted lint/format and typecheck pass; awaiting commit and a successful project build. |
 103	| U6.3 | Persist status and order; rollback on failure |   ✅   | Committed as 482cb2b after pnpm check passed |
 104	| U6.4 | Comments                                      |   ✅   | Adds Comment model; committed as 0617ab5 after pnpm check passed |
 105	| U6.5 | Activity history                              |   ✅   | Activity history section in task drawer; committed as 23493af after pnpm check passed |

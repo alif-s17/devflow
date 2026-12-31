@@ -1,10 +1,23 @@
 "use client";
 
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { Button, Card, CardContent, CardHeader, CardTitle, EmptyState } from "@/components/ui";
 import { getDashboardMetricsAction } from "@/modules/tasks/task-actions";
 import { cn } from "@/lib/utils";
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+function subscribeToReducedMotion(callback: () => void) {
+  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+  mediaQuery.addEventListener("change", callback);
+  return () => mediaQuery.removeEventListener("change", callback);
+}
+function getReducedMotionSnapshot() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+function getReducedMotionServerSnapshot() {
+  return false;
+}
 
 export default function WorkspaceOverviewPage() {
   const pathname = usePathname();
@@ -19,7 +32,11 @@ export default function WorkspaceOverviewPage() {
   } | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
-  const [reducedMotion, setReducedMotion] = React.useState(false);
+  const reducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  );
 
   React.useEffect(() => {
     async function loadMetrics() {
@@ -37,10 +54,6 @@ export default function WorkspaceOverviewPage() {
     }
     loadMetrics();
   }, [workspaceId]);
-
-  React.useEffect(() => {
-    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
 
   // UI_CONTEXT.md: Balanced expression level — soft depth, bento layout, small accents
   // Color tokens: --primary #4F46E5/#8B85F6, --success, --warning, --danger, --ai #7C3AED/#B794F6

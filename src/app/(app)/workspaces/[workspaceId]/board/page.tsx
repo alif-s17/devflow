@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { PlaceholderPage } from "@/components/app-shell/placeholder-page";
 import {
   Select,
@@ -32,6 +31,23 @@ import {
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+
+type SortableTaskCardProps = { task: TaskSummary };
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(callback: () => void) {
+  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+  mediaQuery.addEventListener("change", callback);
+  return () => mediaQuery.removeEventListener("change", callback);
+}
+
+function getReducedMotionSnapshot() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getReducedMotionServerSnapshot() {
+  return false;
+}
 
 interface BoardFilters {
   status?: "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
@@ -103,41 +119,12 @@ const statusLabels: Record<string, string> = {
   DONE: "Done",
 };
 
-const statusBg: Record<string, string> = {
-  BACKLOG: "bg-background",
-  TODO: "bg-primary/10",
-  IN_PROGRESS: "bg-primary/10",
-  IN_REVIEW: "bg-warning/10",
-  DONE: "bg-success/10",
-};
-
 const statusText: Record<string, string> = {
   BACKLOG: "text-muted-foreground",
   TODO: "text-primary",
   IN_PROGRESS: "text-primary",
   IN_REVIEW: "text-warning",
   DONE: "text-success",
-};
-
-const priorityLabels: Record<string, string> = {
-  LOW: "Low",
-  MEDIUM: "Medium",
-  HIGH: "High",
-  URGENT: "Urgent",
-};
-
-const priorityBg: Record<string, string> = {
-  LOW: "bg-background",
-  MEDIUM: "bg-primary/10",
-  HIGH: "bg-warning/10",
-  URGENT: "bg-danger/10",
-};
-
-const priorityText: Record<string, string> = {
-  LOW: "text-muted-foreground",
-  MEDIUM: "text-primary",
-  HIGH: "text-warning",
-  URGENT: "text-danger",
 };
 
 export default function BoardPage() {
@@ -148,7 +135,11 @@ export default function BoardPage() {
   const [tasks, setTasks] = useState<TaskSummary[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    getReducedMotionSnapshot,
+    getReducedMotionServerSnapshot,
+  );
 
   const barAnimation = reducedMotion
     ? "transition-colors"
@@ -245,10 +236,6 @@ export default function BoardPage() {
     loadTasks();
   }, [workspaceId, filters]);
 
-  useEffect(() => {
-    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
-
   const draggedTask = draggedId ? tasks.find((t) => t.id === draggedId) : undefined;
 
   const handleFilterChange = (updates: Partial<BoardFilters>) => {
@@ -273,9 +260,8 @@ export default function BoardPage() {
               status: val as "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE",
             })
           }
-          className="w-full lg:w-auto"
         >
-          <SelectTrigger>
+          <SelectTrigger className="w-full lg:w-auto">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -294,9 +280,8 @@ export default function BoardPage() {
               priority: val as "LOW" | "MEDIUM" | "HIGH" | "URGENT",
             })
           }
-          className="w-full lg:w-auto"
         >
-          <SelectTrigger>
+          <SelectTrigger className="w-full lg:w-auto">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -314,9 +299,8 @@ export default function BoardPage() {
               label: val as "FEATURE" | "BUG" | "CHORE" | "DOCS",
             })
           }
-          className="w-full lg:w-auto"
         >
-          <SelectTrigger>
+          <SelectTrigger className="w-full lg:w-auto">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -157,7 +157,7 @@ export default function ListPage() {
 
   const [filters, setFilters] = React.useState<ListFilters>({});
 
-  const [, setTasks] = React.useState<TaskSummary[]>([]);
+  const [tasks, setTasks] = React.useState<TaskSummary[]>([]);
   const [total, setTotal] = React.useState<number>(0);
 
   React.useEffect(() => {
@@ -198,9 +198,8 @@ export default function ListPage() {
                 status: val as "BACKLOG" | "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE",
               })
             }
-            className="w-full lg:w-auto"
           >
-            <SelectTrigger>
+            <SelectTrigger className="w-full lg:w-auto">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -220,9 +219,8 @@ export default function ListPage() {
                 priority: val as "LOW" | "MEDIUM" | "HIGH" | "URGENT",
               })
             }
-            className="w-full lg:w-auto"
           >
-            <SelectTrigger>
+            <SelectTrigger className="w-full lg:w-auto">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -241,9 +239,8 @@ export default function ListPage() {
                 label: val as "FEATURE" | "BUG" | "CHORE" | "DOCS",
               })
             }
-            className="w-full lg:w-auto"
           >
-            <SelectTrigger>
+            <SelectTrigger className="w-full lg:w-auto">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -281,13 +278,15 @@ export default function ListPage() {
           </div>
         ) : (
           <Table>
-            <TableHead>
-              {columns.map((col) => (
-                <TableRow key={col.key}>
-                  <TableHead className="text-left">{col.header}</TableHead>
-                </TableRow>
-              ))}
-            </TableHead>
+            <TableHeader>
+              <TableRow>
+                {columns.map((col) => (
+                  <TableHead key={col.key} scope="col">
+                    {col.header}
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
             <TableBody>
               {tasks.map((task) => (
                 <TableRow key={task.id} className="hover:bg-primary/5 transition-colors">
