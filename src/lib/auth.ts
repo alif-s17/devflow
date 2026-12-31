@@ -9,7 +9,12 @@ export const auth = betterAuth({
   appName: "DevFlow",
   baseURL,
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: [baseURL],
+  // Dynamic trustedOrigins function resolves the origin from the actual
+  // request headers, so it works on any port (3001, 3002, etc.)
+  trustedOrigins: (request) => {
+    const origin = request?.headers?.get("origin");
+    return origin ? [origin] : [baseURL];
+  },
   database: prismaAdapter(db, {
     provider: "postgresql",
   }),
